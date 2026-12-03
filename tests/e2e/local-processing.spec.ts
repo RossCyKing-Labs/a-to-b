@@ -48,7 +48,11 @@ const TOOLS: Tool[] = [
     files: async () => [{ name: 'synthetic.png', mimeType: 'image/png', buffer: PNG }],
     run: clickAction(/^Convert/),
   },
-  { path: '/merge-pdf', files: async () => [await pdf('a.pdf'), await pdf('b.pdf')], run: clickAction(/^Merge/) },
+  {
+    path: '/merge-pdf',
+    files: async () => [await pdf('a.pdf'), await pdf('b.pdf')],
+    run: clickAction(/^Merge/),
+  },
   { path: '/split-pdf', files: async () => [await pdf()], run: clickAction(/^Split/) },
   {
     path: '/jpg-to-pdf',
@@ -63,7 +67,10 @@ const TOOLS: Tool[] = [
     run: async (page) => {
       await page.getByRole('button', { name: 'By quality level' }).click();
       await page.getByRole('button', { name: 'Balanced', exact: true }).click();
-      await page.locator('main').getByRole('button', { name: /^Compress PDF/ }).click();
+      await page
+        .locator('main')
+        .getByRole('button', { name: /^Compress PDF/ })
+        .click();
     },
   },
 ];
@@ -79,7 +86,10 @@ for (const tool of TOOLS) {
     const seen: Request[] = [];
     context.on('request', (r) => seen.push(r));
 
-    await page.locator('input[type=file]').first().setInputFiles(await tool.files());
+    await page
+      .locator('input[type=file]')
+      .first()
+      .setInputFiles(await tool.files());
     await tool.run(page);
 
     // Every tool ends on a Download control (link or button).
@@ -97,7 +107,9 @@ for (const tool of TOOLS) {
       .filter((u) => !u.startsWith(origin) && !u.startsWith('blob:') && !u.startsWith('data:'));
     expect(offOrigin, 'requests to other origins').toEqual([]);
 
-    const withBodies = seen.filter((r) => r.method() !== 'GET' || (r.postDataBuffer()?.length ?? 0) > 0);
+    const withBodies = seen.filter(
+      (r) => r.method() !== 'GET' || (r.postDataBuffer()?.length ?? 0) > 0,
+    );
     expect(
       withBodies.map((r) => `${r.method()} ${r.url()}`),
       'non-GET or body-carrying requests',

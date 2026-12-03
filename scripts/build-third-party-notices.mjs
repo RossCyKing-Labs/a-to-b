@@ -64,9 +64,17 @@ for (const [name, from, extra = []] of SHIPPED) {
   const files = ['LICENSE', 'LICENSE.md', 'LICENSE.txt', 'license', ...extra]
     .map((f) => path.join(dir, f))
     .filter((f) => existsSync(f));
-  out.push('='.repeat(78), `${pkg.name}@${pkg.version}  (${pkg.license ?? 'see below'})`, '='.repeat(78));
+  out.push(
+    '='.repeat(78),
+    `${pkg.name}@${pkg.version}  (${pkg.license ?? 'see below'})`,
+    '='.repeat(78),
+  );
   if (name === '@neslinesli93/qpdf-wasm') {
-    out.push(`npm wrapper licence: ${pkg.license}. ${pkg.author ? `Author: ${typeof pkg.author === 'string' ? pkg.author : pkg.author.name}.` : ''}`, '', QPDF_NOTE);
+    out.push(
+      `npm wrapper licence: ${pkg.license}. ${pkg.author ? `Author: ${typeof pkg.author === 'string' ? pkg.author : pkg.author.name}.` : ''}`,
+      '',
+      QPDF_NOTE,
+    );
   }
   for (const f of [...new Set(files)]) out.push('', readFileSync(f, 'utf8').trim());
   out.push('');

@@ -6,5 +6,6 @@
  * address, phone number or tax/registration numbers here without explicit
  * sign-off.
  */
-export const operator = 'RossCyKing Labs, the trading name of Cheng-Yuan King, a sole trader in the UK';
+export const operator =
+  'RossCyKing Labs, the trading name of Cheng-Yuan King, a sole trader in the UK';
 export const contactEmail = 'rosscykinglabs@gmail.com';

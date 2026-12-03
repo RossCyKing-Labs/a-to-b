@@ -15,31 +15,33 @@ import { contactEmail } from '~/lib/site';
     <p>
       We want everyone to be able to use a → b, including with a keyboard, a screen reader,
       magnification, or reduced motion. We aim to meet the
-      <a href="https://www.w3.org/TR/WCAG22/" rel="noopener">Web Content Accessibility Guidelines (WCAG) 2.2</a>
+      <a href="https://www.w3.org/TR/WCAG22/" rel="noopener"
+        >Web Content Accessibility Guidelines (WCAG) 2.2</a
+      >
       at level AA.
     </p>
 
     <h2>How accessible this site is</h2>
     <p>
-      We believe the site <strong>partially conforms</strong> to WCAG 2.2 AA. Automated checks and
-      the manual keyboard checks below pass, but we have not yet tested with a screen reader, so
-      we can’t claim full conformance.
+      We believe the site <strong>partially conforms</strong> to WCAG 2.2 AA. Automated checks and the
+      manual keyboard checks below pass, but we have not yet tested with a screen reader, so we can’t
+      claim full conformance.
     </p>
 
     <h2>How we tested</h2>
     <ul>
       <li>
-        Automated: axe-core 4.10 with its WCAG 2.0, 2.1 and 2.2 A/AA rules on every page (home,
-        all seven tools, About, Privacy, this page and the 404 page), in light and dark themes, at
+        Automated: axe-core 4.10 with its WCAG 2.0, 2.1 and 2.2 A/AA rules on every page (home, all
+        seven tools, About, Privacy, this page and the 404 page), in light and dark themes, at
         desktop and phone widths. No violations remain.
       </li>
       <li>
-        Keyboard: every control can be reached and used with Tab, Enter, Space and Escape; focus
-        is always visible; nothing traps focus.
+        Keyboard: every control can be reached and used with Tab, Enter, Space and Escape; focus is
+        always visible; nothing traps focus.
       </li>
       <li>
-        Reflow and spacing: pages fit a 320-pixel-wide screen without sideways scrolling, and
-        still work with increased line, letter and word spacing.
+        Reflow and spacing: pages fit a 320-pixel-wide screen without sideways scrolling, and still
+        work with increased line, letter and word spacing.
       </li>
       <li>Reduced motion: with “reduce motion” turned on, animations are switched off.</li>
       <li>Tests ran in Chromium. Other browsers and real phones were not part of this review.</li>
@@ -48,28 +50,27 @@ import { contactEmail } from '~/lib/site';
     <h2>Known limitations</h2>
     <ul>
       <li>
-        <strong>Not yet screen-reader tested.</strong> We have not tested with NVDA, JAWS,
-        VoiceOver or TalkBack. Status and error messages are announced to assistive technology,
-        but we haven’t confirmed how they sound.
+        <strong>Not yet screen-reader tested.</strong> We have not tested with NVDA, JAWS, VoiceOver or
+        TalkBack. Status and error messages are announced to assistive technology, but we haven’t confirmed
+        how they sound.
       </li>
       <li>
-        <strong>PDFs we produce aren’t tagged.</strong> Merging, splitting, rotating and
-        compressing can drop the accessibility tags (reading order, headings) from a tagged
-        source PDF. The “Strong” compression level turns each page into an image with a hidden
-        text layer; the text stays selectable and searchable, but the page structure is lost.
-        If you rely on a tagged PDF, keep the original.
+        <strong>PDFs we produce aren’t tagged.</strong> Merging, splitting, rotating and compressing can
+        drop the accessibility tags (reading order, headings) from a tagged source PDF. The “Strong” compression
+        level turns each page into an image with a hidden text layer; the text stays selectable and searchable,
+        but the page structure is lost. If you rely on a tagged PDF, keep the original.
       </li>
       <li>
-        <strong>Images have no alternative text.</strong> JPG → PDF and PDF → JPG convert images as
-        they are; they don’t add descriptions.
+        <strong>Images have no alternative text.</strong> JPG → PDF and PDF → JPG convert images as they
+        are; they don’t add descriptions.
       </li>
     </ul>
 
     <h2>Tell us about a problem</h2>
     <p>
       If something on a → b doesn’t work for you, email
-      <a href={`mailto:${contactEmail}`}>{contactEmail}</a> with the page and what happened. We aim
-      to reply within 5 working days.
+      <a href={`mailto:${contactEmail}`}>{contactEmail}</a> with the page and what happened. We aim to
+      reply within 5 working days.
     </p>
   </div>
 </BaseLayout>
