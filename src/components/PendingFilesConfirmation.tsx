@@ -81,7 +81,7 @@ const headRow: CSSProperties = {
 };
 const badgeStyle: CSSProperties = {
   background: 'var(--accent)',
-  color: '#fff',
+  color: 'var(--on-accent)',
   borderRadius: 999,
   padding: '3px 10px',
   fontSize: 12,
@@ -101,7 +101,7 @@ function confirmBtn(disabled?: boolean): CSSProperties {
     alignItems: 'center',
     gap: 8,
     background: 'var(--accent)',
-    color: '#fff',
+    color: 'var(--on-accent)',
     border: 'none',
     borderRadius: 12,
     padding: '11px 18px',

@@ -198,6 +198,11 @@
   --hair-2: rgba(0, 0, 0, 0.12);
   --hair-3: rgba(0, 0, 0, 0.16);
   --accent: #f97316;
+  /* Brand orange is 2.8:1 on white, so it stays for fills, borders, focus
+     rings and icons only. Orange TEXT uses --accent-text (5.2:1 on white),
+     and text ON an orange fill uses --on-accent (6.3:1). WCAG 1.4.3. */
+  --accent-text: #c2410c;
+  --on-accent: #18181b;
   --accent-soft-bg: #ffedd5;
   --accent-soft-text: #9a3412;
   --accent-wash: #fff7ed;
@@ -221,6 +226,7 @@
   tokens and the legacy --color-* tokens.
 */
 [data-theme='dark'] {
+  --accent-text: #f97316;
   --paper: #0a0a0a;
   --paper-85: rgba(10, 10, 10, 0.82);
   --card: #161618;

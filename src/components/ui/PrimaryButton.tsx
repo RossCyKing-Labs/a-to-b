@@ -29,7 +29,7 @@ const base: CSSProperties = {
   justifyContent: 'center',
   gap: 8,
   background: 'var(--accent)',
-  color: '#fff',
+  color: 'var(--on-accent)',
   border: 'none',
   borderRadius: 12,
   padding: '13px 20px',
