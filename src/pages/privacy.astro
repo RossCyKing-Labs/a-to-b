@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '~/layouts/BaseLayout.astro';
+import { contactEmail, operator } from '~/lib/site';
 
 const promises = [
   {
@@ -9,8 +10,8 @@ const promises = [
   },
   {
     icon: 'eyeoff',
-    title: 'Nothing is logged',
-    body: 'No analytics, no cookies, no fingerprinting. We keep nothing because we receive nothing.',
+    title: 'No tracking',
+    body: 'No analytics, no cookies, no fingerprinting, no accounts. Your files are never sent to us, so we never hold them.',
   },
   {
     icon: 'shield',
@@ -58,11 +59,12 @@ const icons: Record<string, string> = {
     <div class="verify">
       <div class="verify-head">
         <div class="verify-eyebrow">Verify it yourself</div>
-        <div class="verify-title">Open your Network tab and watch nothing happen.</div>
+        <div class="verify-title">Open your Network tab and watch your file stay put.</div>
         <div class="verify-copy">
           Press <span class="kbd">F12</span> (or <span class="kbd">&#8997;&#8984;I</span>), open
-          <strong>Network</strong>, then run any conversion. The request list stays empty — because
-          there’s no server to call.
+          <strong>Network</strong>, then run any conversion. Nothing is uploaded — there’s no server
+          to send it to. The first time you use a tool you may see it fetch its own code (scripts
+          and <code>.wasm</code> files) from fromatob.app; those are downloads to you, never your file.
         </div>
       </div>
       <div class="netpanel">
@@ -70,10 +72,99 @@ const icons: Record<string, string> = {
           <span class="net-dot"></span>Network &middot; Recording
         </div>
         <div class="net-cols"><span>Name</span><span>Size</span></div>
-        <div class="net-empty">No requests recorded.</div>
-        <div class="net-foot">0 requests &nbsp;&middot;&nbsp; 0 B transferred</div>
+        <div class="net-empty">No uploads recorded.</div>
+        <div class="net-foot">0 uploads &nbsp;&middot;&nbsp; 0 B of your file sent</div>
       </div>
     </div>
+
+    <section class="notice" aria-labelledby="notice-h">
+      <h2 id="notice-h">Privacy notice</h2>
+      <p class="updated">Last updated 3 December 2026</p>
+
+      <h3>Who runs a → b</h3>
+      <p>
+        a → b is made by {operator}. If you have a question about privacy, or want to use any of
+        your rights below, email <a href={`mailto:${contactEmail}`}>{contactEmail}</a>.
+      </p>
+
+      <h3>Your files</h3>
+      <p>
+        Files you choose are read into this browser tab, converted by code running on your device,
+        and handed back to you as a download. They are never uploaded: the site has no upload
+        endpoint, and its Content-Security-Policy only allows the page to connect to fromatob.app
+        itself. We can’t see, store or recover your files. Closing the tab clears them from memory.
+      </p>
+
+      <h3>What our hosting provider sees</h3>
+      <p>
+        The site is served by Cloudflare. Like any web server, delivering a page means Cloudflare
+        processes basic request details: your IP address, the page requested, the time, and your
+        browser’s user-agent. This is needed to send you the page and to protect the site from
+        attacks. We have turned off this site’s request logs and use no analytics. Cloudflare’s
+        dashboard can still show us aggregate traffic numbers and, if its security features block
+        a request, details of that request. We never use these to identify or profile anyone.
+        Cloudflare handles them under its own terms and
+        <a href="https://www.cloudflare.com/privacypolicy/" rel="noopener">privacy policy</a>, and
+        may process them outside the UK under the safeguards set out there.
+      </p>
+      <p>
+        Cloudflare may also ask your browser to report page-load failures (a “Network Error
+        Logging” header). If a page fails to load, your browser may send Cloudflare a short
+        technical report (the page address, the error and your IP address). It never includes
+        your files.
+      </p>
+      <p>
+        Our lawful basis for this limited processing is our legitimate interest in running a
+        secure, working website.
+      </p>
+
+      <h3>What is stored on your device</h3>
+      <p>No cookies. The site stores only what it needs to work:</p>
+      <ul>
+        <li>
+          <strong>Theme choice</strong> (<code>localStorage</code> key <code>theme</code>), only if you
+          press the dark-mode button, so the site remembers it.
+        </li>
+        <li>
+          <strong>Update recovery</strong> (<code>sessionStorage</code> key
+          <code>ab:chunk-reload</code>): a timestamp written only if a new release breaks a page
+          you have open, so the page reloads once instead of looping. It is cleared when you close
+          the tab.
+        </li>
+        <li>
+          <strong>Offline copy</strong>: a service worker caches the site’s own pages and code so the
+          tools keep working without a connection. It never stores your files.
+        </li>
+      </ul>
+      <p>
+        None of these are sent to us. You can remove them at any time by clearing this site’s data
+        in your browser settings.
+      </p>
+
+      <h3>What we don’t do</h3>
+      <p>
+        No analytics, advertising, tracking pixels, third-party scripts, embedded content,
+        accounts, sign-up forms or newsletters. Links to other sites (for example the source code
+        on GitHub) take you to a site with its own privacy policy; we send no referrer when you
+        follow them.
+      </p>
+
+      <h3>Your rights</h3>
+      <p>
+        Under UK data protection law you can ask for access to, correction or deletion of personal
+        data about you, and you can object to processing based on legitimate interests. Because
+        we hold no personal data about visitors, in most cases there will be nothing for us to
+        provide, but we will always answer. If you are unhappy with how we handle your data you can
+        complain to the
+        <a href="https://ico.org.uk/make-a-complaint/" rel="noopener">Information Commissioner’s Office</a>;
+        we’d appreciate the chance to fix it first.
+      </p>
+
+      <h3>Changes</h3>
+      <p>
+        If how a → b handles data changes, this notice changes first, with a new date above.
+      </p>
+    </section>
   </div>
 </BaseLayout>
 
@@ -147,7 +238,7 @@ const icons: Record<string, string> = {
     font-weight: 600;
     letter-spacing: 0.08em;
     text-transform: uppercase;
-    color: var(--accent);
+    color: var(--accent-text);
     margin-bottom: 8px;
   }
   .verify-title {
@@ -211,6 +302,54 @@ const icons: Record<string, string> = {
     color: var(--muted);
     padding-top: 10px;
     border-top: 1px solid var(--hair);
+  }
+
+  .verify-copy code,
+  .notice code {
+    font-family: var(--font-mono);
+    font-size: 0.9em;
+  }
+  .notice {
+    margin-top: 48px;
+    max-width: 68ch;
+  }
+  .notice h2 {
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--ink);
+    margin: 0 0 4px;
+  }
+  .notice .updated {
+    font-size: 13px;
+    color: var(--muted);
+    margin: 0 0 20px;
+  }
+  .notice h3 {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--ink);
+    margin: 26px 0 8px;
+  }
+  .notice p,
+  .notice li {
+    font-size: 15px;
+    line-height: 1.65;
+    color: var(--ink-soft);
+  }
+  .notice p {
+    margin: 0 0 12px;
+  }
+  .notice ul {
+    margin: 0 0 12px;
+    padding-left: 20px;
+  }
+  .notice li {
+    margin-bottom: 8px;
+  }
+  .notice a {
+    color: var(--ink);
+    text-decoration: underline;
+    text-underline-offset: 2px;
   }
 
   @media (max-width: 720px) {

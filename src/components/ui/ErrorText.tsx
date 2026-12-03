@@ -14,5 +14,10 @@ export default function ErrorText({
   if (inline) {
     return <span style={{ color: 'var(--danger)' }}>{children}</span>;
   }
-  return <p style={{ fontSize: 13.5, color: 'var(--danger)' }}>{children}</p>;
+  // role="alert" so screen readers announce failures (WCAG 4.1.3).
+  return (
+    <p role="alert" style={{ fontSize: 13.5, color: 'var(--danger)' }}>
+      {children}
+    </p>
+  );
 }

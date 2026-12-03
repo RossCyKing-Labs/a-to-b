@@ -162,7 +162,7 @@
 @theme {
   --color-bg: #fafaf9;
   --color-fg: #18181b;
-  --color-muted: #71717a;
+  --color-muted: #63636b;
   --color-border: rgba(0, 0, 0, 0.08);
   --color-accent: #f97316;
   --color-accent-soft: rgba(249, 115, 22, 0.1);
@@ -189,13 +189,20 @@
   --field: #f4f4f5;
   --ink: #18181b;
   --ink-soft: #52525b;
-  --muted: #71717a;
-  --faint: #a1a1aa;
+  /* muted/faint darkened for WCAG 1.4.3 (>=4.5:1 on paper, card, field and
+     accent-soft-bg). Were #71717a / #a1a1aa (faint measured 2.3-2.5:1). */
+  --muted: #63636b;
+  --faint: #6b6b73;
   --hair: rgba(0, 0, 0, 0.08);
   --hair-soft: rgba(0, 0, 0, 0.06);
   --hair-2: rgba(0, 0, 0, 0.12);
   --hair-3: rgba(0, 0, 0, 0.16);
   --accent: #f97316;
+  /* Brand orange is 2.8:1 on white, so it stays for fills, borders, focus
+     rings and icons only. Orange TEXT uses --accent-text (5.2:1 on white),
+     and text ON an orange fill uses --on-accent (6.3:1). WCAG 1.4.3. */
+  --accent-text: #c2410c;
+  --on-accent: #18181b;
   --accent-soft-bg: #ffedd5;
   --accent-soft-text: #9a3412;
   --accent-wash: #fff7ed;
@@ -219,14 +226,16 @@
   tokens and the legacy --color-* tokens.
 */
 [data-theme='dark'] {
+  --accent-text: #f97316;
   --paper: #0a0a0a;
   --paper-85: rgba(10, 10, 10, 0.82);
   --card: #161618;
   --field: #202024;
   --ink: #f5f5f4;
   --ink-soft: #a1a1aa;
-  --muted: #8a8a93;
-  --faint: #6c6c74;
+  /* faint lifted for WCAG 1.4.3 (was #6c6c74, 3.1-3.8:1). */
+  --muted: #9a9aa3;
+  --faint: #8a8a93;
   --hair: rgba(255, 255, 255, 0.1);
   --hair-soft: rgba(255, 255, 255, 0.07);
   --hair-2: rgba(255, 255, 255, 0.14);

@@ -32,10 +32,14 @@ describe('FileDrop', () => {
     expect(onFiles.mock.calls[0][0][0].name).toBe('hello.png');
   });
 
-  it('exposes an accessible name on the drop zone', () => {
+  it('exposes exactly one keyboard control (no nested interactive drop zone)', () => {
     render(<FileDrop onFiles={() => {}} />);
-    expect(
-      screen.getByRole('button', { name: /drop files here, or click to select/i }),
-    ).toBeInTheDocument();
+    const buttons = screen.getAllByRole('button');
+    expect(buttons).toHaveLength(1);
+    expect(buttons[0]).toHaveAccessibleName(/choose files/i);
+    // The hidden file input is labelled and kept out of the tab order.
+    const input = document.querySelector('input[type="file"]') as HTMLInputElement;
+    expect(input).toHaveAttribute('aria-label', 'Choose files');
+    expect(input.tabIndex).toBe(-1);
   });
 });

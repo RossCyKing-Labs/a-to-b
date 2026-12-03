@@ -1,0 +1,406 @@
+{
+  "base": "http://127.0.0.1:8788",
+  "ranAt": "2026-12-03T19:01:09.341Z",
+  "report": [
+    {
+      "tool": "/image/",
+      "done": true,
+      "clicked": [
+        "Convert file\n→"
+      ],
+      "outputs": 1,
+      "download": {
+        "name": "synthetic.jpg",
+        "urlScheme": "blob",
+        "bytes": 117755
+      },
+      "outputSample": [
+        {
+          "name": "synthetic.jpg",
+          "href": "blob:"
+        }
+      ],
+      "loadRequests": 9,
+      "conversionRequests": [],
+      "offOrigin": [],
+      "nonGet": 0,
+      "cspViolations": [],
+      "storage": {
+        "cookie": "",
+        "ls": [],
+        "ss": []
+      }
+    },
+    {
+      "tool": "/merge-pdf/",
+      "done": true,
+      "clicked": [
+        "Merge 2 PDFs"
+      ],
+      "outputs": 1,
+      "download": {
+        "name": "merged.pdf",
+        "urlScheme": "blob",
+        "bytes": 308169
+      },
+      "outputSample": [
+        {
+          "name": "merged.pdf",
+          "href": "blob:"
+        }
+      ],
+      "loadRequests": 11,
+      "conversionRequests": [],
+      "offOrigin": [],
+      "nonGet": 0,
+      "cspViolations": [],
+      "storage": {
+        "cookie": "",
+        "ls": [],
+        "ss": []
+      }
+    },
+    {
+      "tool": "/split-pdf/",
+      "done": true,
+      "clicked": [
+        "Split file\n→"
+      ],
+      "outputs": 3,
+      "download": {
+        "name": "synthetic-page-01.pdf",
+        "urlScheme": "blob",
+        "bytes": 153868
+      },
+      "outputSample": [
+        {
+          "name": "synthetic-page-01.pdf",
+          "href": "blob:"
+        },
+        {
+          "name": "synthetic-page-02.pdf",
+          "href": "blob:"
+        }
+      ],
+      "loadRequests": 11,
+      "conversionRequests": [],
+      "offOrigin": [],
+      "nonGet": 0,
+      "cspViolations": [],
+      "storage": {
+        "cookie": "",
+        "ls": [],
+        "ss": []
+      }
+    },
+    {
+      "tool": "/jpg-to-pdf/",
+      "done": true,
+      "clicked": [
+        "Build PDF from 1 image"
+      ],
+      "outputs": 1,
+      "download": {
+        "name": "images.pdf",
+        "urlScheme": "blob",
+        "bytes": 153706
+      },
+      "outputSample": [
+        {
+          "name": "images.pdf",
+          "href": "blob:"
+        }
+      ],
+      "loadRequests": 11,
+      "conversionRequests": [],
+      "offOrigin": [],
+      "nonGet": 0,
+      "cspViolations": [],
+      "storage": {
+        "cookie": "",
+        "ls": [],
+        "ss": []
+      }
+    },
+    {
+      "tool": "/pdf-to-jpg/",
+      "done": true,
+      "clicked": [
+        "Convert file\n→"
+      ],
+      "outputs": 3,
+      "download": {
+        "name": "synthetic-page-01.jpg",
+        "urlScheme": "blob",
+        "bytes": 168236
+      },
+      "outputSample": [
+        {
+          "name": "synthetic-page-01.jpg",
+          "href": "blob:"
+        },
+        {
+          "name": "synthetic-page-02.jpg",
+          "href": "blob:"
+        }
+      ],
+      "loadRequests": 11,
+      "conversionRequests": [
+        {
+          "src": "page/ctx",
+          "method": "GET",
+          "url": "/_astro/pdf.worker.min.yatZIOMy.mjs",
+          "type": "script",
+          "bodyBytes": 0
+        },
+        {
+          "src": "worker-started",
+          "url": "/_astro/pdf.worker.min.yatZIOMy.mjs"
+        }
+      ],
+      "offOrigin": [],
+      "nonGet": 0,
+      "cspViolations": [],
+      "storage": {
+        "cookie": "",
+        "ls": [],
+        "ss": []
+      }
+    },
+    {
+      "tool": "/rotate-pdf/",
+      "done": true,
+      "clicked": [
+        "Rotate file\n→"
+      ],
+      "outputs": 1,
+      "download": {
+        "name": "synthetic-rotated-90.pdf",
+        "urlScheme": "blob",
+        "bytes": 154439
+      },
+      "outputSample": [
+        {
+          "name": "synthetic-rotated-90.pdf",
+          "href": "blob:"
+        }
+      ],
+      "loadRequests": 10,
+      "conversionRequests": [],
+      "offOrigin": [],
+      "nonGet": 0,
+      "cspViolations": [],
+      "storage": {
+        "cookie": "",
+        "ls": [],
+        "ss": []
+      }
+    },
+    {
+      "tool": "/compress-pdf/ (Balanced)",
+      "done": false,
+      "clicked": [
+        "Compress PDF\n→"
+      ],
+      "outputs": 0,
+      "download": {
+        "name": "synthetic-compressed.pdf",
+        "urlScheme": "blob",
+        "bytes": 71922
+      },
+      "outputSample": [],
+      "loadRequests": 10,
+      "conversionRequests": [
+        {
+          "src": "page/ctx",
+          "method": "GET",
+          "url": "/_astro/compressPipelineWorker.BcAjE8kG.js",
+          "type": "script",
+          "bodyBytes": 0
+        },
+        {
+          "src": "page/ctx",
+          "method": "GET",
+          "url": "/_astro/compressPipelineWorker-T5R8Xtz2.js",
+          "type": "script",
+          "bodyBytes": 0
+        },
+        {
+          "src": "worker-started",
+          "url": "/_astro/compressPipelineWorker-T5R8Xtz2.js"
+        },
+        {
+          "src": "page/ctx",
+          "method": "GET",
+          "url": "/_astro/imageRenderAnalyzer-BgQQ_Cii.js",
+          "type": "script",
+          "bodyBytes": 0
+        },
+        {
+          "src": "page/ctx",
+          "method": "GET",
+          "url": "/_astro/index-B1wDQax6.js",
+          "type": "script",
+          "bodyBytes": 0
+        },
+        {
+          "src": "page/ctx",
+          "method": "GET",
+          "url": "/_astro/mozjpeg_enc-DO-zoExo.wasm",
+          "type": "fetch",
+          "bodyBytes": 0
+        },
+        {
+          "src": "page/ctx",
+          "method": "GET",
+          "url": "/_astro/qpdfClient-BgsC9jd9.js",
+          "type": "script",
+          "bodyBytes": 0
+        },
+        {
+          "src": "page/ctx",
+          "method": "GET",
+          "url": "/_astro/compressWorker-Dg1lhcUk.js",
+          "type": "script",
+          "bodyBytes": 0
+        },
+        {
+          "src": "page/ctx",
+          "method": "GET",
+          "url": "/_astro/compressWorker-Cef-WxXH.js",
+          "type": "script",
+          "bodyBytes": 0
+        },
+        {
+          "src": "worker-started",
+          "url": "/_astro/compressWorker-Cef-WxXH.js"
+        },
+        {
+          "src": "page/ctx",
+          "method": "GET",
+          "url": "/_astro/qpdf-DihChsbZ.js",
+          "type": "script",
+          "bodyBytes": 0
+        },
+        {
+          "src": "page/ctx",
+          "method": "GET",
+          "url": "/_astro/qpdf-C3Giu3T4.wasm",
+          "type": "fetch",
+          "bodyBytes": 0
+        }
+      ],
+      "offOrigin": [],
+      "nonGet": 0,
+      "cspViolations": [],
+      "storage": {
+        "cookie": "",
+        "ls": [],
+        "ss": []
+      }
+    },
+    {
+      "tool": "/compress-pdf/ (Strong)",
+      "done": false,
+      "clicked": [
+        "Compress PDF\n→"
+      ],
+      "outputs": 0,
+      "download": {
+        "name": "synthetic.pdf",
+        "urlScheme": "blob",
+        "bytes": 154430
+      },
+      "outputSample": [],
+      "loadRequests": 10,
+      "conversionRequests": [
+        {
+          "src": "page/ctx",
+          "method": "GET",
+          "url": "/_astro/compressPipelineWorker.BcAjE8kG.js",
+          "type": "script",
+          "bodyBytes": 0
+        },
+        {
+          "src": "page/ctx",
+          "method": "GET",
+          "url": "/_astro/compressPipelineWorker-T5R8Xtz2.js",
+          "type": "script",
+          "bodyBytes": 0
+        },
+        {
+          "src": "worker-started",
+          "url": "/_astro/compressPipelineWorker-T5R8Xtz2.js"
+        },
+        {
+          "src": "page/ctx",
+          "method": "GET",
+          "url": "/_astro/pdf.worker.min-yatZIOMy.mjs",
+          "type": "script",
+          "bodyBytes": 0
+        },
+        {
+          "src": "page/ctx",
+          "method": "GET",
+          "url": "/_astro/index-B1wDQax6.js",
+          "type": "script",
+          "bodyBytes": 0
+        },
+        {
+          "src": "page/ctx",
+          "method": "GET",
+          "url": "/_astro/mozjpeg_enc-DO-zoExo.wasm",
+          "type": "fetch",
+          "bodyBytes": 0
+        },
+        {
+          "src": "page/ctx",
+          "method": "GET",
+          "url": "/_astro/qpdfClient-BgsC9jd9.js",
+          "type": "script",
+          "bodyBytes": 0
+        },
+        {
+          "src": "page/ctx",
+          "method": "GET",
+          "url": "/_astro/compressWorker-Dg1lhcUk.js",
+          "type": "script",
+          "bodyBytes": 0
+        },
+        {
+          "src": "page/ctx",
+          "method": "GET",
+          "url": "/_astro/compressWorker-Cef-WxXH.js",
+          "type": "script",
+          "bodyBytes": 0
+        },
+        {
+          "src": "worker-started",
+          "url": "/_astro/compressWorker-Cef-WxXH.js"
+        },
+        {
+          "src": "page/ctx",
+          "method": "GET",
+          "url": "/_astro/qpdf-DihChsbZ.js",
+          "type": "script",
+          "bodyBytes": 0
+        },
+        {
+          "src": "page/ctx",
+          "method": "GET",
+          "url": "/_astro/qpdf-C3Giu3T4.wasm",
+          "type": "fetch",
+          "bodyBytes": 0
+        }
+      ],
+      "offOrigin": [],
+      "nonGet": 0,
+      "cspViolations": [],
+      "storage": {
+        "cookie": "",
+        "ls": [],
+        "ss": []
+      }
+    }
+  ]
+}
