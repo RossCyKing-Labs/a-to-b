@@ -3,7 +3,10 @@ import { useCallback, useRef, useState, type CSSProperties, type ReactNode } fro
 /**
  * Generic, accessible file-drop zone in the polished design language.
  *
- * - Click or keyboard (Enter/Space) opens the file picker.
+ * - Mouse: clicking anywhere in the zone opens the file picker.
+ * - Keyboard / screen readers: the zone itself is NOT a control (a focusable
+ *   role="button" wrapping a real <button> is a nested-interactive WCAG
+ *   failure). The single "Choose file(s)" <button> is the one tab stop.
  * - Drag-and-drop adds files; the zone reacts magnetically on dragover.
  * - Mobile falls back to tap-to-select.
  *
@@ -38,16 +41,7 @@ export default function FileDrop({
 
   return (
     <div
-      role="button"
-      tabIndex={0}
-      aria-label="Drop files here, or click to select"
       onClick={openPicker}
-      onKeyDown={(e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          openPicker();
-        }
-      }}
       onDragOver={(e) => {
         e.preventDefault();
         if (!drag) setDrag(true);
@@ -66,6 +60,8 @@ export default function FileDrop({
         accept={accept}
         multiple={multiple}
         className="sr-only"
+        tabIndex={-1}
+        aria-label={multiple ? 'Choose files' : 'Choose a file'}
         onChange={(e) => handleFiles(e.target.files)}
       />
       <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 14, color: 'var(--faint)' }}>
@@ -83,6 +79,7 @@ export default function FileDrop({
           e.stopPropagation();
           openPicker();
         }}
+        aria-label={`Choose file${multiple ? 's' : ''} (or drop ${multiple ? 'them' : 'one'} on this area)`}
         style={chooseBtn}
       >
         Choose file{multiple ? 's' : ''}
@@ -100,7 +97,6 @@ function dropStyle(drag: boolean): CSSProperties {
     padding: '40px 24px',
     textAlign: 'center',
     cursor: 'pointer',
-    outline: 'none',
     background: drag ? 'var(--accent-wash)' : 'var(--card)',
     boxShadow: drag ? 'inset 0 0 0 2px rgba(249,115,22,0.22)' : 'inset 0 0 0 2px rgba(249,115,22,0)',
     transform: drag ? 'scale(1.01)' : 'scale(1)',

@@ -118,13 +118,13 @@ const cls = {
           <a class={`navlink ${cls.compress}`} href="/compress-pdf">Compress</a>
 
           <div class="dropdown" data-dropdown>
-            <button type="button" class={`navlink ${cls.tools}`} data-dd-toggle aria-expanded="false" aria-haspopup="true">
+            <button type="button" class={`navlink ${cls.tools}`} data-dd-toggle aria-expanded="false" aria-controls="tools-menu">
               Tools <span class="chev" aria-hidden="true">&#9662;</span>
             </button>
-            <div class="dd-menu" role="menu">
+            <div class="dd-menu" id="tools-menu">
               {
                 tools.map((t) => (
-                  <a class="dditem" href={t.href} role="menuitem">
+                  <a class="dditem" href={t.href}>
                     <span>{t.label}</span>
                     <span class="dd-blurb">{t.blurb}</span>
                   </a>
@@ -142,12 +142,12 @@ const cls = {
           </button>
         </nav>
 
-        <button type="button" class="hamburger" data-menu-toggle aria-label="Menu" aria-expanded="false">
+        <button type="button" class="hamburger" data-menu-toggle aria-label="Menu" aria-expanded="false" aria-controls="mobile-menu">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"></path></svg>
         </button>
       </div>
 
-      <div class="mobile-menu" data-mobile-menu hidden>
+      <div class="mobile-menu" id="mobile-menu" data-mobile-menu hidden>
         <div class="mm-head">
           <span class="eyebrow">Menu</span>
           <button type="button" class="themebtn" data-toggle-theme aria-label="Toggle dark mode">
@@ -234,17 +234,34 @@ const cls = {
       document.addEventListener('click', (e) => {
         if (dd && !dd.contains(e.target as Node)) closeDd();
       });
-      document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape') closeDd();
+      // Disclosure pattern (not ARIA role="menu", which promises arrow-key
+      // navigation we don't implement): close when focus leaves the widget so
+      // the open panel never sits over content a keyboard user tabbed to.
+      dd?.addEventListener('focusout', (e) => {
+        if (!dd.contains(e.relatedTarget as Node | null)) closeDd();
       });
 
       const menu = document.querySelector('[data-mobile-menu]');
-      const menuToggle = document.querySelector('[data-menu-toggle]');
-      menuToggle?.addEventListener('click', () => {
-        const willOpen = menu?.hasAttribute('hidden');
-        if (willOpen) menu?.removeAttribute('hidden');
+      const menuToggle = document.querySelector<HTMLElement>('[data-menu-toggle]');
+      const setMenu = (open: boolean) => {
+        if (open) menu?.removeAttribute('hidden');
         else menu?.setAttribute('hidden', '');
-        menuToggle.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+        menuToggle?.setAttribute('aria-expanded', open ? 'true' : 'false');
+      };
+      menuToggle?.addEventListener('click', () => {
+        setMenu(!!menu?.hasAttribute('hidden'));
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key !== 'Escape') return;
+        if (dd?.classList.contains('open')) {
+          closeDd();
+          (ddToggle as HTMLElement | null)?.focus();
+        }
+        if (menu && !menu.hasAttribute('hidden')) {
+          setMenu(false);
+          menuToggle?.focus();
+        }
       });
     </script>
 

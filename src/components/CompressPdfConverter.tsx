@@ -278,21 +278,16 @@ export default function CompressPdfConverter() {
         type="file"
         accept="application/pdf,.pdf"
         style={{ display: 'none' }}
+        aria-label="Choose a PDF"
         onChange={(e) => onPick(e.target.files)}
       />
 
       {phase === 'idle' && (
+        // Not a control itself (avoids a nested-interactive drop zone): mouse
+        // clicks anywhere open the picker; keyboard users get the one real
+        // "Choose a file" button below.
         <div
-          role="button"
-          tabIndex={0}
-          aria-label="Drop a PDF here, or click to choose a file"
           onClick={() => inputRef.current?.click()}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter' || e.key === ' ') {
-              e.preventDefault();
-              inputRef.current?.click();
-            }
-          }}
           onDragOver={(e) => {
             e.preventDefault();
             if (!drag) setDrag(true);
@@ -321,6 +316,7 @@ export default function CompressPdfConverter() {
               e.stopPropagation();
               inputRef.current?.click();
             }}
+            aria-label="Choose a PDF (or drop one on this area)"
             style={secondaryBtn}
           >
             Choose a file
@@ -450,7 +446,7 @@ export default function CompressPdfConverter() {
 
       {phase === 'error' && (
         <div style={{ animation: 'rise 260ms var(--ease-out-quad) both' }}>
-          <div style={dangerPanel}>
+          <div role="alert" style={dangerPanel}>
             <div style={{ flexShrink: 0, marginTop: 1, color: 'var(--danger)' }}>
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z" /><path d="M12 9v4" /><path d="M12 17h.01" /></svg>
             </div>
@@ -489,8 +485,8 @@ export default function CompressPdfConverter() {
 
       {phase === 'done' && (
         <div style={{ animation: 'rise 240ms var(--ease-out-quad) both' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, color: 'var(--ink-soft)', marginBottom: 18 }}>
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M20 6 9 17l-5-5" /></svg>
+          <div role="status" style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, color: 'var(--ink-soft)', marginBottom: 18 }}>
+            <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M20 6 9 17l-5-5" /></svg>
             Done — and it never left your device.
           </div>
           <div style={{ display: 'flex', alignItems: 'baseline', gap: 12, flexWrap: 'wrap' }}>
@@ -730,7 +726,6 @@ function dropStyle(drag: boolean): CSSProperties {
     padding: '40px 24px',
     textAlign: 'center',
     cursor: 'pointer',
-    outline: 'none',
     background: drag ? 'var(--accent-wash)' : 'var(--card)',
     boxShadow: drag ? 'inset 0 0 0 2px rgba(249,115,22,0.22)' : 'inset 0 0 0 2px rgba(249,115,22,0)',
     transform: drag ? 'scale(1.01)' : 'scale(1)',
