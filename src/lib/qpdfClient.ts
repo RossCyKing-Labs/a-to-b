@@ -128,12 +128,13 @@ export async function runQpdfPass(input: Uint8Array): Promise<Uint8Array> {
           // including existing DCTDecode JPEGs — not just FlateDecode ones.
           // We already recompressed the JPEGs we cared about (in the pdf-lib
           // / rasterize pass) at our chosen quality, so we pin
-          // --oi-jpeg-quality high (90). qpdf keeps its version only when
+          // --jpeg-quality high (90; qpdf 11 renamed --oi-jpeg-quality,
+          // and the old name made the whole qpdf pass fail). qpdf keeps its version only when
           // smaller, and re-encoding our lower-quality JPEGs at q90 comes
           // out larger — so our JPEGs are preserved, while genuine wins
           // (FlateDecode PNG-style images → JPEG) still land.
           '--optimize-images',
-          '--oi-jpeg-quality=90',
+          '--jpeg-quality=90',
           '--oi-min-width=300',
           '--oi-min-height=300',
           // Prune fonts, colorspaces, patterns, etc. that aren't actually
