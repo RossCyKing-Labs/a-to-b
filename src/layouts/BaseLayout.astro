@@ -189,12 +189,14 @@ const cls = {
             <div class="foot-list">
               <a href="/about">About</a>
               <a href="/privacy">Privacy</a>
+              <a href="/accessibility">Accessibility</a>
+              <a href="/third-party-notices.txt">Open-source licences</a>
             </div>
           </div>
           <div>
             <div class="foot-h">Support</div>
             <div class="foot-list">
-              <a href="https://github.com/rosscyking1115/a-to-b" rel="noopener">Source code</a>
+              <a href="https://github.com/RossCyKing-Labs/a-to-b" rel="noopener">Source code</a>
             </div>
           </div>
         </div>
@@ -238,7 +240,7 @@ const cls = {
       // navigation we don't implement): close when focus leaves the widget so
       // the open panel never sits over content a keyboard user tabbed to.
       dd?.addEventListener('focusout', (e) => {
-        if (!dd.contains(e.relatedTarget as Node | null)) closeDd();
+        if (!dd.contains((e as FocusEvent).relatedTarget as Node | null)) closeDd();
       });
 
       const menu = document.querySelector('[data-mobile-menu]');

@@ -26,7 +26,7 @@
  * Bump CACHE_VERSION when shipping changes that require old caches gone.
  */
 
-const CACHE_VERSION = 'a-to-b-v18';
+const CACHE_VERSION = 'a-to-b-v19';
 
 // Routes are precached at their FINAL trailing-slash URLs: '/about' 30x-redirects
 // to '/about/', and fetches that follow redirects inside a service worker are
@@ -37,6 +37,7 @@ const PRECACHE = [
   '/',
   '/about/',
   '/privacy/',
+  '/accessibility/',
   '/image/',
   '/merge-pdf/',
   '/split-pdf/',

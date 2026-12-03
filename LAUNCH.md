@@ -109,7 +109,7 @@ Adjust to your voice. The key thing: lead with the **anti-pattern you're rejecti
 > Things I'd love feedback on: Compress PDF output quality on your real documents (the trickiest to get right), and whether the "verify privacy in DevTools" claim feels credible.
 >
 > Live: https://fromatob.app
-> Repo: https://github.com/rosscyking1115/a-to-b
+> Repo: https://github.com/RossCyKing-Labs/a-to-b
 
 ### Reddit r/privacy
 

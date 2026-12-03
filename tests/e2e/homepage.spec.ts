@@ -31,8 +31,12 @@ test.describe('homepage', () => {
   test('Privacy page lists the verifiable promises', async ({ page }) => {
     await page.goto('/privacy');
     await expect(page.getByRole('heading', { level: 1 })).toContainText('never leave your device');
-    await expect(page.getByText(/Open your Network tab and watch nothing happen/)).toBeVisible();
-    await expect(page.getByText(/No requests recorded/)).toBeVisible();
+    await expect(page.getByText(/Open your Network tab and watch your file stay put/)).toBeVisible();
+    await expect(page.getByText(/No uploads recorded/)).toBeVisible();
+    // The full notice: operator, contact, host processing, storage, rights.
+    await expect(page.getByRole('heading', { name: 'Privacy notice' })).toBeVisible();
+    await expect(page.getByRole('link', { name: /@/ })).toHaveAttribute('href', /^mailto:/);
+    await expect(page.getByRole('link', { name: /Information Commissioner/ })).toBeVisible();
   });
 
   test('404 page links back to the converters', async ({ page }) => {

@@ -6,7 +6,7 @@ A privacy-first, free file conversion web app. Files never leave the user's devi
 >
 > **Live:** [fromatob.app](https://fromatob.app)
 >
-> **Repo:** [github.com/rosscyking1115/a-to-b](https://github.com/rosscyking1115/a-to-b)
+> **Repo:** [github.com/RossCyKing-Labs/a-to-b](https://github.com/RossCyKing-Labs/a-to-b)
 
 ## Status — May 2026
 

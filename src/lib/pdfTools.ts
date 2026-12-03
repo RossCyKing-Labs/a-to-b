@@ -217,7 +217,7 @@ export async function pdfToJpgs(
 ): Promise<NamedBlob[]> {
   const { quality = 0.85, scale = 2 } = options;
   const buf = await file.arrayBuffer();
-  const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
+  const pdf = await pdfjsLib.getDocument({ data: buf, isEvalSupported: false }).promise;
   const stem = file.name.replace(/\.pdf$/i, '');
   const pad = pdf.numPages < 100 ? 2 : 3;
   const out: NamedBlob[] = [];

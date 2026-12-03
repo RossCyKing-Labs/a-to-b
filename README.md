@@ -43,7 +43,7 @@ no server-side processing.
 3. Drop in a file and convert it.
 4. Confirm **zero outbound network requests** during conversion.
 
-If we ever break this, please [open an issue](https://github.com/rosscyking1115/a-to-b/issues).
+If we ever break this, please [open an issue](https://github.com/RossCyKing-Labs/a-to-b/issues).
 
 ## Tech stack
 
