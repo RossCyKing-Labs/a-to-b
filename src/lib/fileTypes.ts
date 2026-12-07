@@ -6,9 +6,16 @@
  * deterministic, so we read them and decide for ourselves.
  */
 
-export type DetectedImageType = 'png' | 'jpeg' | 'webp' | 'gif' | 'unknown';
+export type DetectedImageType = 'png' | 'jpeg' | 'webp' | 'gif' | 'heic' | 'unknown';
 
-export const SUPPORTED_INPUT: readonly DetectedImageType[] = ['png', 'jpeg', 'webp'] as const;
+export const SUPPORTED_INPUT: readonly DetectedImageType[] = ['png', 'jpeg', 'webp', 'heic'] as const;
+
+/**
+ * ISO-BMFF major brands used by HEIC/HEIF stills and bursts (iPhone photos).
+ * 'mif1'/'msf1' are generic HEIF brands; AVIF uses 'avif'/'avis' and is
+ * deliberately not listed (browsers decode AVIF natively).
+ */
+const HEIF_BRANDS = new Set(['heic', 'heix', 'hevc', 'hevx', 'heim', 'heis', 'mif1', 'msf1']);
 
 export async function detectImageType(file: File): Promise<DetectedImageType> {
   // 12 bytes is enough to disambiguate every format we care about.
@@ -37,6 +44,12 @@ export async function detectImageType(file: File): Promise<DetectedImageType> {
     b[11] === 0x50
   ) {
     return 'webp';
+  }
+
+  // HEIC/HEIF: box size (4 bytes), "ftyp", then the 4-char major brand.
+  if (b[4] === 0x66 && b[5] === 0x74 && b[6] === 0x79 && b[7] === 0x70) {
+    const brand = String.fromCharCode(b[8], b[9], b[10], b[11]);
+    if (HEIF_BRANDS.has(brand)) return 'heic';
   }
 
   // GIF: "GIF87a" or "GIF89a"

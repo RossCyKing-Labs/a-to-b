@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { waitForHydration } from './hydrated';
 import path from 'node:path';
 import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -67,6 +68,7 @@ test.describe('image converter', () => {
     // JPEG is the default — drop the file via the hidden input. After
     // selection the converter now stages the file in the "Ready to convert"
     // confirmation panel rather than starting work immediately.
+    await waitForHydration(page);
     const input = page.locator('input[type="file"]').first();
     await input.setInputFiles(fixture);
 
