@@ -4,6 +4,12 @@ import { compressToTargetSmart, compressByLevelSmart } from '~/lib/compressClien
 import { formatBytes } from '~/lib/format';
 import type { CompressAttempt, CompressProgress, CompressStage } from '~/lib/compressProgress';
 import { isChunkLoadError, reloadOnceForStaleChunk } from '~/lib/staleChunk';
+import {
+  SIZE_TARGETS,
+  customTargetBytes,
+  describeTradeoff,
+  type SizeUnit,
+} from '~/lib/compressCopy';
 
 /**
  * Compress PDF — the hero tool, single file at a time.
@@ -25,14 +31,10 @@ const ERROR_TITLES: Record<ErrorKind, string> = {
   generic: 'Something went wrong',
 };
 
-/** Index into SIZE_TARGETS meaning "the custom MB input is selected". */
-const CUSTOM_IDX = 3;
-
-const SIZE_TARGETS = [
-  { label: '≤ 1 MB', bytes: 1 * 1024 * 1024 },
-  { label: '≤ 2 MB', bytes: 2 * 1024 * 1024 },
-  { label: '≤ 5 MB', bytes: 5 * 1024 * 1024 },
-];
+/** Index into SIZE_TARGETS meaning "the custom size input is selected". */
+const CUSTOM_IDX = SIZE_TARGETS.length;
+/** Default preset when no page-specific target is given: 2 MB. */
+const DEFAULT_SIZE_IDX = SIZE_TARGETS.findIndex((t) => t.label === '2 MB');
 const QUALITY_LEVELS: { label: string; level: CompressLevel }[] = [
   { label: 'Light', level: 'low' },
   { label: 'Balanced', level: 'medium' },
@@ -54,12 +56,21 @@ const prefersReduced = () =>
   window.matchMedia &&
   window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-export default function CompressPdfConverter() {
+interface Props {
+  /**
+   * Preselect a size target (bytes). Landing pages like /compress-pdf-to-200kb
+   * pass this so the tool opens on the limit the visitor searched for.
+   */
+  defaultTargetBytes?: number;
+}
+
+export default function CompressPdfConverter({ defaultTargetBytes }: Props = {}) {
   const [phase, setPhase] = useState<Phase>('idle');
   const [file, setFile] = useState<File | null>(null);
   const [drag, setDrag] = useState(false);
   const [mode, setMode] = useState<Mode>('size');
-  const [sizeIdx, setSizeIdx] = useState(1); // default ≤ 2 MB
+  const presetIdx = SIZE_TARGETS.findIndex((t) => t.bytes === defaultTargetBytes);
+  const [sizeIdx, setSizeIdx] = useState(presetIdx >= 0 ? presetIdx : DEFAULT_SIZE_IDX);
   const [levelIdx, setLevelIdx] = useState(1); // default Balanced
   const [procMsg, setProcMsg] = useState('Working…');
   const [procStage, setProcStage] = useState(0);
@@ -68,7 +79,9 @@ export default function CompressPdfConverter() {
   const [elapsed, setElapsed] = useState(0);
   const [errorText, setErrorText] = useState('');
   const [errorKind, setErrorKind] = useState<ErrorKind>('generic');
-  const [customMb, setCustomMb] = useState(10);
+  const [customValue, setCustomValue] = useState(300);
+  const [customUnit, setCustomUnit] = useState<SizeUnit>('KB');
+  const [tradeoff, setTradeoff] = useState<string | null>(null);
   // done / reveal
   const [origBytes, setOrigBytes] = useState(0);
   const [finalBytes, setFinalBytes] = useState(0);
@@ -115,6 +128,7 @@ export default function CompressPdfConverter() {
   const reset = () => {
     clearTimers();
     revokeUrl();
+    setTradeoff(null);
     setPhase('idle');
     setFile(null);
     setDrag(false);
@@ -141,12 +155,10 @@ export default function CompressPdfConverter() {
   };
 
   const isCustom = sizeIdx === CUSTOM_IDX;
-  const customValid = Number.isFinite(customMb) && customMb > 0;
-  const targetValid = mode !== 'size' || !isCustom || customValid;
-  const targetBytes = isCustom
-    ? Math.round((customValid ? customMb : 0) * 1024 * 1024)
-    : SIZE_TARGETS[sizeIdx].bytes;
-  const targetLabel = isCustom ? `${customMb} MB` : SIZE_TARGETS[sizeIdx].label.replace('≤ ', '');
+  const customBytes = customTargetBytes(customValue, customUnit);
+  const targetValid = mode !== 'size' || !isCustom || customBytes !== null;
+  const targetBytes = isCustom ? (customBytes ?? 0) : SIZE_TARGETS[sizeIdx].bytes;
+  const targetLabel = isCustom ? `${customValue} ${customUnit}` : SIZE_TARGETS[sizeIdx].label;
 
   const start = async () => {
     if (!file || !targetValid) return;
@@ -188,6 +200,7 @@ export default function CompressPdfConverter() {
       let fBytes: number;
       let blob: Blob;
       let met = true;
+      let note: string | null = null;
 
       if (mode === 'size') {
         const r = await compressToTargetSmart(file, targetBytes, onProgress);
@@ -195,12 +208,18 @@ export default function CompressPdfConverter() {
         fBytes = r.finalSize;
         blob = r.blob;
         met = r.metTarget;
+        note = describeTradeoff(r);
       } else {
         const r = await compressByLevelSmart(file, QUALITY_LEVELS[levelIdx].level, onProgress);
         oBytes = r.originalSize;
         fBytes = r.finalSize;
         blob = r.blob;
         met = true;
+        // Strong flattens at a fixed 144 dpi (pdfTools.compressViaRasterize).
+        note = describeTradeoff({
+          strategy: r.strategy,
+          dpiUsed: r.strategy === 'rasterize' ? 144 : undefined,
+        });
       }
 
       revokeUrl();
@@ -209,6 +228,7 @@ export default function CompressPdfConverter() {
       setOrigBytes(oBytes);
       setFinalBytes(fBytes);
       setMetTarget(met);
+      setTradeoff(fBytes < oBytes ? note : null);
       setPhase('done');
       revealShrink(oBytes, fBytes);
     } catch (e) {
@@ -352,7 +372,7 @@ export default function CompressPdfConverter() {
               {mode === 'size' ? (
                 <>
                   {SIZE_TARGETS.map((t, i) => (
-                    <button key={t.label} type="button" onClick={() => setSizeIdx(i)} style={chip(i === sizeIdx)}>{t.label}</button>
+                    <button key={t.label} type="button" onClick={() => setSizeIdx(i)} style={chip(i === sizeIdx)}>≤ {t.label}</button>
                   ))}
                   <label
                     style={{ ...chip(isCustom), display: 'inline-flex', alignItems: 'center', gap: 6 }}
@@ -361,15 +381,24 @@ export default function CompressPdfConverter() {
                     Custom
                     <input
                       type="number"
-                      min={0.1}
-                      step={0.1}
-                      value={Number.isFinite(customMb) ? customMb : ''}
+                      min={1}
+                      step="any"
+                      value={Number.isFinite(customValue) ? customValue : ''}
                       onFocus={() => setSizeIdx(CUSTOM_IDX)}
-                      onChange={(e) => setCustomMb(parseFloat(e.target.value))}
-                      aria-label="Custom target size in megabytes"
+                      onChange={(e) => setCustomValue(parseFloat(e.target.value))}
+                      aria-label={`Custom target size in ${customUnit === 'KB' ? 'kilobytes' : 'megabytes'}`}
                       style={customInput}
                     />
-                    MB
+                    <select
+                      value={customUnit}
+                      onFocus={() => setSizeIdx(CUSTOM_IDX)}
+                      onChange={(e) => setCustomUnit(e.target.value as SizeUnit)}
+                      aria-label="Custom target unit"
+                      style={unitSelect}
+                    >
+                      <option value="KB">KB</option>
+                      <option value="MB">MB</option>
+                    </select>
                   </label>
                 </>
               ) : (
@@ -381,7 +410,9 @@ export default function CompressPdfConverter() {
           </div>
 
           <div style={{ fontSize: 13, color: 'var(--muted)', lineHeight: 1.45 }}>
-            {mode === 'size'
+            {mode === 'size' && !targetValid
+              ? 'Enter a size of at least 10 KB.'
+              : mode === 'size'
               ? 'We’ll aim just under your limit and keep text selectable.'
               : 'Light/Balanced keep everything; Strong flattens pages to images for the biggest savings (text stays selectable).'}
           </div>
@@ -504,6 +535,11 @@ export default function CompressPdfConverter() {
           <div style={{ fontSize: 13, color: 'var(--muted)', marginTop: 12 }}>
             {metTarget ? `${file?.name ?? 'Your PDF'} · ready to save` : 'Smallest we could reach — a bit over your target'}
           </div>
+          {tradeoff && (
+            <div data-testid="compress-tradeoff" style={{ fontSize: 13, color: 'var(--muted)', marginTop: 6, lineHeight: 1.45 }}>
+              {tradeoff}
+            </div>
+          )}
           <div style={{ display: 'flex', alignItems: 'center', gap: 18, marginTop: 26 }}>
             <button type="button" onClick={download} style={downloadStyle(showDownload)}>
               <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3v12" /><path d="M7 11l5 4 5-4" /><path d="M5 20h14" /></svg>
@@ -653,6 +689,15 @@ const errorPrimaryBtn: CSSProperties = {
   boxShadow: '0 2px 10px rgba(249,115,22,0.28)',
   fontFamily: 'inherit',
   whiteSpace: 'nowrap',
+};
+const unitSelect: CSSProperties = {
+  font: 'inherit',
+  fontSize: 13,
+  color: 'inherit',
+  background: 'transparent',
+  border: 'none',
+  padding: 0,
+  cursor: 'pointer',
 };
 const customInput: CSSProperties = {
   width: 64,

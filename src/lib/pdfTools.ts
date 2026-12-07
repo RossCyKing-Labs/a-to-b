@@ -278,6 +278,12 @@ export async function pdfToJpgs(
 // ────────────────────────────────────────────────────────────────────────────
 
 export type CompressLevel = 'low' | 'medium' | 'high';
+/**
+ * Image-only levels (text and vectors untouched). 'tight' is not offered in
+ * the UI's quality mode; the target-size search uses it as a last
+ * keep-text-sharp attempt before flattening pages.
+ */
+export type ImagePassLevel = 'low' | 'medium' | 'tight';
 
 interface CompressPreset {
   /** JPEG re-encode quality (0–100, mozjpeg scale). */
@@ -295,13 +301,15 @@ interface CompressPreset {
   oversample: number;
 }
 
-const COMPRESS_PRESETS: Record<CompressLevel, CompressPreset> = {
+const COMPRESS_PRESETS: Record<CompressLevel | 'tight', CompressPreset> = {
   // Strong is genuinely aggressive: q=28 produces clearly softer images on
   // photos. Every image is attempted; the per-image safety check keeps the
   // original bytes whenever recompression would inflate, so worst-case a
   // preset is the same as the input image.
   low: { quality: 80, maxDim: 2200, oversample: 3.0 },
   medium: { quality: 65, maxDim: 1600, oversample: 2.5 },
+  // ~110 DPI images at q50: photos soften, text stays vector-sharp.
+  tight: { quality: 50, maxDim: 1100, oversample: 1.5 },
   high: { quality: 28, maxDim: 900, oversample: 1.8 },
 };
 
@@ -406,7 +414,7 @@ function dropBloat(doc: PDFDocument, aggressive: boolean): boolean {
  */
 export async function compressPdf(
   file: File,
-  level: CompressLevel = 'medium',
+  level: CompressLevel | 'tight' = 'medium',
   onProgress?: OnCompressProgress,
 ): Promise<CompressResult> {
   const buf = await file.arrayBuffer();

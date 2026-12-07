@@ -11,11 +11,11 @@ const howSteps = [
 const faqItems = [
   {
     q: 'Will compressing blur my text?',
-    a: 'No. Text stays sharp and selectable — only images are re-encoded to hit your target size. (The Strong level flattens pages to images but keeps an invisible, still-selectable text layer.)',
+    a: 'Usually not. We first shrink only the photos inside the PDF, leaving text perfectly sharp. Only if that can’t reach your size do we redraw pages as images — text-only pages as crisp black-and-white — and you’re told exactly what changed. Text stays selectable either way.',
   },
   {
     q: 'Can I choose the exact final size?',
-    a: 'Pick a size target (like “under 2 MB”) or a quality level. In size mode we aim just under your limit.',
+    a: 'Pick a size target — 100 KB, 200 KB, 500 KB, 1, 2 or 5 MB, or type your own in KB or MB — or a quality level. In size mode we aim just under your limit.',
   },
   {
     q: 'Are my PDFs uploaded to compress them?',
