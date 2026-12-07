@@ -17,7 +17,7 @@
  *  - pdfjs-dist (Apache-2): rendering pages to canvas (needed for PDF→JPG
  *    and compression). Already in the bundle from Phase 3.
  */
-import { PDFDocument, PDFName, PDFNumber, PDFRawStream, degrees } from 'pdf-lib';
+import { PDFArray, PDFDict, PDFDocument, PDFName, PDFNumber, PDFRawStream, PDFRef, degrees } from 'pdf-lib';
 import * as pdfjsLib from 'pdfjs-dist';
 import workerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
 import type { OnCompressProgress } from './compressProgress';
@@ -133,6 +133,117 @@ export async function rotatePdf(file: File, by: RotationDegrees): Promise<Blob> 
     page.setRotation(degrees(((current + by) % 360 + 360) % 360));
   }
   return pdfBlob(await doc.save());
+}
+
+// ────────────────────────────────────────────────────────────────────────────
+// Reorder / delete pages: 1 PDF → 1 PDF
+// ────────────────────────────────────────────────────────────────────────────
+
+/**
+ * Write the pages of `file` in `order` (0-based source indices). Pages left
+ * out are deleted. Each page keeps its own rotation, size and content.
+ *
+ * Pure reorders are done in place, which keeps form fields, bookmarks and
+ * metadata. When pages are deleted, the kept pages are copied into a fresh
+ * document instead: pdf-lib would otherwise still write the deleted pages'
+ * objects into the file, so their content could be recovered.
+ */
+export async function reorderPdf(file: File, order: number[]): Promise<Blob> {
+  const src = await PDFDocument.load(new Uint8Array(await file.arrayBuffer()));
+  const count = src.getPageCount();
+  if (order.length === 0) throw new Error('Keep at least one page.');
+  if (new Set(order).size !== order.length) throw new Error('A page appears twice in the order.');
+  if (order.some((i) => !Number.isInteger(i) || i < 0 || i >= count)) {
+    throw new Error('Page order refers to a page that does not exist.');
+  }
+
+  if (order.length === count) {
+    const pages = src.getPages();
+    for (let i = count - 1; i >= 0; i--) src.removePage(i);
+    for (const i of order) src.addPage(pages[i]);
+    return pdfBlob(await src.save());
+  }
+
+  // copyPages copies everything a kept page references — including a deleted
+  // page, if a link on a kept page jumps to it. Drop such (now dead) links
+  // first so the deleted page's content can't ride along as a hidden object.
+  const pages = src.getPages();
+  const dropped = new Set(
+    pages.filter((_, i) => !order.includes(i)).map((p) => p.ref.toString()),
+  );
+  for (const i of order) dropLinksToPages(pages[i].node, dropped);
+
+  const out = await PDFDocument.create();
+  const copied = await out.copyPages(src, order);
+  copied.forEach((page) => out.addPage(page));
+  return pdfBlob(await out.save());
+}
+
+/** Remove annotations on `page` whose /Dest or GoTo action targets a page in `dropped` (refs as strings). */
+function dropLinksToPages(page: PDFDict, dropped: Set<string>): void {
+  if (dropped.size === 0) return;
+  const annots = page.lookup(PDFName.of('Annots'));
+  if (!(annots instanceof PDFArray)) return;
+  const targetOf = (annot: PDFDict): string | undefined => {
+    let dest = annot.lookup(PDFName.of('Dest'));
+    const action = annot.lookup(PDFName.of('A'));
+    if (!(dest instanceof PDFArray) && action instanceof PDFDict) {
+      dest = action.lookup(PDFName.of('D'));
+    }
+    const first = dest instanceof PDFArray ? dest.get(0) : undefined;
+    return first instanceof PDFRef ? first.toString() : undefined;
+  };
+  for (let k = annots.size() - 1; k >= 0; k--) {
+    const annot = annots.lookup(k);
+    const target = annot instanceof PDFDict ? targetOf(annot) : undefined;
+    if (target && dropped.has(target)) annots.remove(k);
+  }
+}
+
+/**
+ * Render small JPEG thumbnails of every page (in display orientation) for the
+ * reorder grid. Calls `onThumb` as each page finishes so the grid fills in
+ * progressively; returns the page count. Thumbnails are object URLs — the
+ * caller owns and revokes them. `onThumb` may return false to stop early
+ * (the user picked another file): the rest of the pages are not rendered.
+ */
+export async function renderPageThumbnails(
+  file: File,
+  widthPx: number,
+  onThumb: (index: number, url: string) => boolean | void,
+): Promise<number> {
+  const buf = await file.arrayBuffer();
+  const pdf = await pdfjsLib.getDocument({ data: buf, isEvalSupported: false }).promise;
+  // One canvas, reused and shrunk to nothing at the end: iOS Safari caps total
+  // canvas memory, and a canvas per page on a 100-page file can exceed it.
+  const canvas = document.createElement('canvas');
+  try {
+    for (let i = 1; i <= pdf.numPages; i++) {
+      const page = await pdf.getPage(i);
+      try {
+        const base = page.getViewport({ scale: 1 });
+        const viewport = page.getViewport({ scale: widthPx / Math.max(1, base.width) });
+        canvas.width = Math.max(1, Math.ceil(viewport.width));
+        canvas.height = Math.max(1, Math.ceil(viewport.height));
+        const ctx = canvas.getContext('2d');
+        if (!ctx) throw new Error('No 2D context.');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        await page.render({ canvasContext: ctx, viewport }).promise;
+        const blob = await new Promise<Blob>((resolve, reject) =>
+          canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('Thumbnail failed.'))), 'image/jpeg', 0.75),
+        );
+        if (onThumb(i - 1, URL.createObjectURL(blob)) === false) break;
+      } finally {
+        page.cleanup();
+      }
+    }
+    return pdf.numPages;
+  } finally {
+    canvas.width = 0;
+    canvas.height = 0;
+    await pdf.destroy();
+  }
 }
 
 // ────────────────────────────────────────────────────────────────────────────

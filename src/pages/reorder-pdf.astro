@@ -1,0 +1,29 @@
+---
+import ToolLayout from '~/layouts/ToolLayout.astro';
+import ReorderPdfConverter from '~/components/ReorderPdfConverter';
+
+const howSteps = [
+  { n: '01', title: 'Drop your PDF', body: 'Every page shows as a thumbnail. Nothing is uploaded to a server.' },
+  { n: '02', title: 'Rearrange the pages', body: 'Drag them, or use the arrows on each page. Remove the ones you don’t need.' },
+  { n: '03', title: 'Save the new order', body: 'Download the reordered PDF. We never see the file.' },
+];
+const faqItems = [
+  { q: 'How do I move a page on my phone?', a: 'Use the ← and → buttons under each page. Dragging works on a computer.' },
+  { q: 'Can I delete pages too?', a: 'Yes. The × on a page removes it. Deleted pages are fully dropped from the saved file, not just hidden.' },
+  { q: 'Does reordering change the quality?', a: 'No. Pages are moved as they are; nothing is re-compressed or re-rendered.' },
+  { q: 'Are my files uploaded?', a: 'Never. The PDF is read and rewritten in your browser, on your device.' },
+];
+---
+
+<ToolLayout
+  title="Reorder PDF pages — rearrange or delete pages in your browser · a → b"
+  description="Rearrange PDF pages by drag-and-drop or arrows, and delete the ones you don't need. Free, private, runs entirely in your browser — files are never uploaded."
+  h1="Reorder PDF pages"
+  desc="Rearrange the pages of a PDF, or remove some — nothing leaves your browser."
+  howSteps={howSteps}
+  faqItems={faqItems}
+>
+  <div style="margin: 22px 0 8px;">
+    <ReorderPdfConverter client:load />
+  </div>
+</ToolLayout>
