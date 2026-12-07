@@ -1,6 +1,8 @@
 ---
 import BaseLayout from './BaseLayout.astro';
 import Faq from '~/components/Faq.astro';
+import { relatedTools } from '~/data/tools';
+import { pagePath } from '~/lib/pagePath';
 
 interface HowStep {
   n: string;
@@ -22,9 +24,39 @@ interface Props {
 }
 
 const { title, description, h1, desc, howSteps, faqItems } = Astro.props;
+
+const path = pagePath(Astro.url.pathname);
+const canonical = new URL(path, Astro.site).href;
+const related = relatedTools(path, 4);
+
+// Structured data: this page is a free web app, one level below the home page.
+const structuredData = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'WebApplication',
+      name: h1,
+      url: canonical,
+      description: description ?? desc,
+      applicationCategory: 'UtilitiesApplication',
+      operatingSystem: 'Any — runs in a web browser',
+      browserRequirements: 'Requires JavaScript and WebAssembly',
+      isAccessibleForFree: true,
+      offers: { '@type': 'Offer', price: '0', priceCurrency: 'GBP' },
+    },
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'a → b', item: new URL('/', Astro.site).href },
+        { '@type': 'ListItem', position: 2, name: h1, item: canonical },
+      ],
+    },
+  ],
+};
 ---
 
 <BaseLayout title={title} description={description}>
+  <script is:inline type="application/ld+json" set:html={JSON.stringify(structuredData).replace(/</g, '\\u003c')} />
   <div class="tool-head">
     <a class="back" href="/">&#8592; All tools</a>
     <h1>{h1}</h1>
@@ -49,6 +81,20 @@ const { title, description, h1, desc, howSteps, faqItems } = Astro.props;
   </section>
 
   <Faq items={faqItems} />
+
+  <nav class="related" aria-label="Related tools">
+    <div class="how-eyebrow">Related tools</div>
+    <div class="related-grid">
+      {
+        related.map((t) => (
+          <a class="related-card" href={t.href}>
+            <span class="related-title">{t.label}</span>
+            <span class="related-blurb">{t.blurb}</span>
+          </a>
+        ))
+      }
+    </div>
+  </nav>
 </BaseLayout>
 
 <style>
@@ -124,7 +170,41 @@ const { title, description, h1, desc, howSteps, faqItems } = Astro.props;
     line-height: 1.45;
   }
 
+  .related {
+    margin-top: 44px;
+  }
+  .related-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+  }
+  .related-card {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    border: 1px solid var(--hair);
+    border-radius: 12px;
+    padding: 14px;
+    background: var(--card);
+    text-decoration: none;
+  }
+  .related-card:hover {
+    border-color: var(--accent);
+  }
+  .related-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .related-blurb {
+    font-size: 12.5px;
+    color: var(--muted);
+  }
+
   @media (max-width: 720px) {
+    .related-grid {
+      grid-template-columns: 1fr 1fr;
+    }
     .tool-head h1 {
       font-size: 27px;
     }

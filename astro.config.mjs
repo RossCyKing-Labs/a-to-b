@@ -30,6 +30,11 @@ export default defineConfig({
   build: {
     // Small stylesheets inline into HTML, large ones go external.
     inlineStylesheets: 'auto',
+    // Flat files (about.html, not about/index.html). Cloudflare then serves
+    // the bare URL /about with a 200 — matching the canonical tags and the
+    // sitemap. With directory output, /about 307-redirected to /about/, so
+    // every canonical URL pointed at a redirect.
+    format: 'file',
   },
   // Output static HTML — perfect for Cloudflare Workers static assets
   output: 'static',
