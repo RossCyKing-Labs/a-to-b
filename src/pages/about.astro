@@ -26,6 +26,34 @@ import BaseLayout from '~/layouts/BaseLayout.astro';
       small, sharp set of tools that respect your privacy by construction.
     </p>
 
+    <div class="support">
+      <div class="support-title">If it saved you a minute</div>
+      <div class="support-body">
+        a → b is free and always will be. It’s built and maintained by one person. If it’s useful, a
+        small tip keeps it caffeinated — entirely optional, never nagged.
+      </div>
+      <a class="support-cta" href="https://ko-fi.com/rosscyking" target="_blank" rel="noopener">
+        Support on Ko-fi
+      </a>
+    </div>
+
+    <h2>Built on open source</h2>
+    <p class="credits">
+      The heavy lifting is done by
+      <a href="https://github.com/Hopding/pdf-lib" rel="noopener">pdf-lib</a> (MIT),
+      <a href="https://github.com/mozilla/pdf.js" rel="noopener">PDF.js</a> (Apache-2.0),
+      <a href="https://github.com/jamsinclair/jSquash" rel="noopener">jSquash</a> — mozjpeg, libwebp
+      and oxipng in WebAssembly (Apache-2.0) — and
+      <a href="https://github.com/neslinesli93/qpdf-wasm" rel="noopener">qpdf-wasm</a> (ISC).
+    </p>
+    <p class="credits">
+      HEIC photos are decoded with
+      <a href="https://github.com/catdad-experiments/libheif-js" rel="noopener">libheif-js</a>, which
+      is licensed under the
+      <a href="https://www.gnu.org/licenses/lgpl-3.0.html" rel="noopener">GNU LGPL v3</a>. It ships
+      unmodified, as a separate file that only loads when you open a HEIC photo, so it can be
+      swapped for another build of the same version. Its source is at the link above.
+    </p>
   </div>
 </BaseLayout>
 
@@ -56,6 +84,53 @@ import BaseLayout from '~/layouts/BaseLayout.astro';
     color: var(--ink-soft);
     margin: 0 0 18px;
   }
+  h2 {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--ink);
+    margin: 40px 0 10px;
+  }
+  .credits {
+    font-size: 14.5px;
+    line-height: 1.6;
+  }
+  .credits a {
+    color: var(--ink-soft);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+  .support {
+    border: 1px solid var(--hair);
+    border-radius: 14px;
+    padding: 22px;
+    background: var(--card);
+    margin-top: 10px;
+  }
+  .support-title {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--ink);
+    margin-bottom: 6px;
+  }
+  .support-body {
+    font-size: 14.5px;
+    color: var(--ink-soft);
+    line-height: 1.55;
+    margin-bottom: 16px;
+  }
+  .support-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--accent);
+    color: #fff;
+    text-decoration: none;
+    border-radius: 12px;
+    padding: 11px 18px;
+    font-size: 14.5px;
+    font-weight: 600;
+  }
+
   @media (max-width: 720px) {
     h1 {
       font-size: 27px;

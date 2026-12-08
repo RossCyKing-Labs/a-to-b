@@ -7,6 +7,8 @@ entirely in your browser — there is no upload endpoint on the site, so your fi
 never sent anywhere.
 
 **Live:** [fromatob.app](https://fromatob.app)
+&nbsp;·&nbsp;
+[![Ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/rosscyking)
 
 ## Status
 
@@ -17,18 +19,21 @@ Shipped — **seven tools live**. See [`PLAN.md`](./PLAN.md) for the roadmap and
 
 | Tool | What it does | Route |
 |---|---|---|
-| **Image** | PNG ↔ JPEG ↔ WebP (multi-file batch) | [`/image`](https://fromatob.app/image) |
+| **Image** | HEIC → JPEG, PNG ↔ JPEG ↔ WebP (multi-file batch) | [`/image`](https://fromatob.app/image) |
+| **Compress image** | Smaller photos at the same look, or under a size limit (100 KB…1 MB); strips EXIF/GPS | [`/compress-image`](https://fromatob.app/compress-image) |
+| **Reorder PDF** | Rearrange or delete pages with thumbnails (drag or arrow buttons) | [`/reorder-pdf`](https://fromatob.app/reorder-pdf) |
 | **Merge PDF** | Combine multiple PDFs into one | [`/merge-pdf`](https://fromatob.app/merge-pdf) |
 | **Split PDF** | One PDF in, one PDF per page out | [`/split-pdf`](https://fromatob.app/split-pdf) |
 | **JPG → PDF** | Bundle images into a PDF at a selectable page size | [`/jpg-to-pdf`](https://fromatob.app/jpg-to-pdf) |
 | **PDF → JPG** | Render each page as a JPG at a chosen quality | [`/pdf-to-jpg`](https://fromatob.app/pdf-to-jpg) |
 | **Rotate PDF** | 90° / 180° / 270° on every page | [`/rotate-pdf`](https://fromatob.app/rotate-pdf) |
-| **Compress PDF** | Three-stage pipeline — mozjpeg image recompression, DPI-aware downsampling, and a qpdf-wasm structural pass. Text stays selectable. | [`/compress-pdf`](https://fromatob.app/compress-pdf) |
+| **Compress PDF** | Size targets from 100 KB up. Image-only passes first (text stays vector-sharp); if those can't fit, pages are redrawn along a sharpness-first DPI/quality path, with greyscale for grey pages and 1-bit black-and-white for text-only pages. Text stays selectable. | [`/compress-pdf`](https://fromatob.app/compress-pdf) |
 
 All conversion happens in the browser via the Canvas API,
 [pdf-lib](https://pdf-lib.js.org/), [pdf.js](https://mozilla.github.io/pdf.js/),
 [@neslinesli93/qpdf-wasm](https://github.com/neslinesli93/qpdf-wasm), and
-[@jsquash/jpeg](https://github.com/jamsinclair/jSquash). There is no upload endpoint and
+[jSquash](https://github.com/jamsinclair/jSquash) (mozjpeg, libwebp, oxipng) and
+[libheif-js](https://github.com/catdad-experiments/libheif-js) for HEIC. There is no upload endpoint and
 no server-side processing.
 
 > **Why no Word ↔ PDF?** Microsoft Word and Google Docs already handle `.docx` ↔ PDF
@@ -52,7 +57,9 @@ If we ever break this, please [open an issue](https://github.com/rosscyking1115/
 - Hosted on **Cloudflare Workers** (static assets)
 - **PWA** — installable, works offline after first load
 - Conversion: `pdf-lib`, `pdf.js`, `@neslinesli93/qpdf-wasm` (Apache-2.0),
-  `@jsquash/jpeg` (MIT, mozjpeg-WASM), native Canvas API
+  `@jsquash/jpeg`, `@jsquash/webp`, `@jsquash/oxipng` (Apache-2.0, WASM), native Canvas API
+- HEIC decoding: `libheif-js` (LGPL-3.0), shipped unmodified as a separate chunk that only
+  loads when a HEIC file is opened in a browser without native HEIC support
 - Compress runs in a **Web Worker** so the UI stays responsive on large files
 
 ## Develop locally
@@ -78,7 +85,9 @@ a third-party request, tracker, or upload endpoint will be rejected.
 
 I'm **Cheng-Yuan King** — I built a → b in my spare time because I was tired of file
 converters that upload your files to some random server. If it saved you time or a file,
-that's the whole reward.
+a coffee means a lot and helps justify the hours.
+
+[☕ Buy me a coffee on Ko-fi](https://ko-fi.com/rosscyking)
 
 ## License
 

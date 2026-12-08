@@ -1,0 +1,30 @@
+---
+import ToolLayout from '~/layouts/ToolLayout.astro';
+import ImageCompressor from '~/components/ImageCompressor';
+
+const howSteps = [
+  { n: '01', title: 'Drop your photos', body: 'JPG, PNG, WebP or iPhone HEIC. Nothing is uploaded to a server.' },
+  { n: '02', title: 'Pick a goal', body: 'Smaller with the same look, or under a size limit like 200 KB.' },
+  { n: '03', title: 'Download', body: 'Save the smaller files. We never see them.' },
+];
+const faqItems = [
+  { q: 'How much smaller will my photo get?', a: 'Phone photos usually shrink by half or more on “Smaller, same look”, with no visible change. A size limit goes further: we keep the photo full size and lower quality first, and only reduce its dimensions if quality would drop too far.' },
+  { q: 'Can I get a photo under 100 KB or 200 KB for a form?', a: 'Yes. Choose “Under 100 KB” or “Under 200 KB” and we find the sharpest version that fits.' },
+  { q: 'Does it work with iPhone HEIC photos?', a: 'Yes, in every browser. HEIC photos are saved as JPG, which every website accepts.' },
+  { q: 'Is the photo’s location removed?', a: 'Yes. Compressing rewrites the image, which drops hidden metadata such as GPS location and camera details.' },
+  { q: 'Are my photos uploaded?', a: 'Never. Everything runs in your browser, on your device.' },
+];
+---
+
+<ToolLayout
+  title="Compress images — make JPG, PNG, WebP & HEIC photos smaller · a → b"
+  description="Compress JPG, PNG, WebP and iPhone HEIC photos, or get them under 100 KB, 200 KB or 500 KB. Free, private, runs in your browser — photos are never uploaded."
+  h1="Compress images"
+  desc="Make photos smaller, or fit them under an upload limit — nothing leaves your browser."
+  howSteps={howSteps}
+  faqItems={faqItems}
+>
+  <div style="margin: 22px 0 8px;">
+    <ImageCompressor client:load />
+  </div>
+</ToolLayout>

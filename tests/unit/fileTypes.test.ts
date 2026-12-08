@@ -55,3 +55,28 @@ describe('detectImageType', () => {
     expect(SUPPORTED_INPUT).not.toContain('gif');
   });
 });
+
+describe('detectImageType — HEIC (iPhone photos)', () => {
+  const ftyp = (brand: string) => [
+    0x00, 0x00, 0x00, 0x18, // box size
+    0x66, 0x74, 0x79, 0x70, // "ftyp"
+    ...[...brand].map((c) => c.charCodeAt(0)),
+  ];
+
+  it('detects HEIC by the ftyp "heic" brand', async () => {
+    expect(await detectImageType(fileWithHeader(ftyp('heic')))).toBe('heic');
+  });
+
+  it('detects HEIF burst / sequence brands', async () => {
+    expect(await detectImageType(fileWithHeader(ftyp('heix')))).toBe('heic');
+    expect(await detectImageType(fileWithHeader(ftyp('mif1')))).toBe('heic');
+  });
+
+  it('does not mistake AVIF for HEIC', async () => {
+    expect(await detectImageType(fileWithHeader(ftyp('avif')))).toBe('unknown');
+  });
+
+  it('accepts HEIC as a supported input', () => {
+    expect(SUPPORTED_INPUT).toContain('heic');
+  });
+});

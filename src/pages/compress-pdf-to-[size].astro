@@ -1,0 +1,77 @@
+---
+/**
+ * Landing pages for the size limits people search for ("compress pdf to
+ * 200kb"). Each opens the compressor with that limit preselected and has its
+ * own copy, so they are useful pages in their own right, not duplicates.
+ */
+import ToolLayout from '~/layouts/ToolLayout.astro';
+import CompressPdfConverter from '~/components/CompressPdfConverter';
+import { KB, MB } from '~/lib/compressCopy';
+
+export function getStaticPaths() {
+  return [
+    {
+      params: { size: '100kb' },
+      props: {
+        label: '100 KB',
+        bytes: 100 * KB,
+        why: 'A 100 KB limit is common on government, exam and visa application portals.',
+        expect: 'A few pages of text or a scanned form usually fit. A long scan in colour may need to become black-and-white to get there.',
+      },
+    },
+    {
+      params: { size: '200kb' },
+      props: {
+        label: '200 KB',
+        bytes: 200 * KB,
+        why: 'Job sites and online forms often cap uploads at 200 KB.',
+        expect: 'Most letters, certificates and short scans fit comfortably, with text still readable.',
+      },
+    },
+    {
+      params: { size: '500kb' },
+      props: {
+        label: '500 KB',
+        bytes: 500 * KB,
+        why: '500 KB is a typical limit for supporting documents on application forms.',
+        expect: 'Usually reached by shrinking only the photos, so text stays perfectly sharp.',
+      },
+    },
+    {
+      params: { size: '1mb' },
+      props: {
+        label: '1 MB',
+        bytes: 1 * MB,
+        why: 'A 1 MB cap is common for CV uploads, school portals and email-to-fax services.',
+        expect: 'Most documents get there without touching the text at all.',
+      },
+    },
+  ];
+}
+
+const { label, bytes, why, expect } = Astro.props;
+
+const howSteps = [
+  { n: '01', title: 'Drop your PDF', body: 'It loads into this page. Nothing is uploaded to a server.' },
+  { n: '02', title: `${label} is preselected`, body: 'We search for the sharpest version that fits under it, on your device.' },
+  { n: '03', title: 'Download', body: 'You see exactly what changed. We never see the file.' },
+];
+
+const faqItems = [
+  { q: `Why do forms ask for PDFs under ${label}?`, a: why },
+  { q: `Will my PDF still be readable at ${label}?`, a: `${expect} If small print would get hard to read, we tell you before you download.` },
+  { q: 'What if it still won’t fit?', a: 'You get the smallest version we could make, and the size it reached. Removing pages you don’t need (with Reorder pages) or splitting the PDF usually closes the gap.' },
+  { q: 'Is my PDF uploaded?', a: 'Never. Compression runs entirely in your browser — check DevTools → Network: no upload happens.' },
+];
+---
+
+<ToolLayout
+  title={`Compress PDF to ${label} — free, no upload · a → b`}
+  description={`Make a PDF smaller than ${label} for an upload form. Free, runs entirely in your browser — your PDF is never uploaded. Text stays selectable.`}
+  h1={`Compress a PDF to under ${label}`}
+  desc={`For upload forms with a ${label} limit — we find the sharpest version that fits, right here on your device.`}
+  howSteps={howSteps}
+  faqItems={faqItems}
+>
+  <CompressPdfConverter client:load defaultTargetBytes={bytes} />
+</ToolLayout>

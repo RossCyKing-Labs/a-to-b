@@ -1,16 +1,24 @@
 ---
 import BaseLayout from '~/layouts/BaseLayout.astro';
 import Faq from '~/components/Faq.astro';
+import { TOOLS } from '~/data/tools';
 
-// Every tool except Compress (which is the featured hero card).
-const gridTools = [
-  { label: 'Convert image', href: '/image', blurb: 'Change between JPG, PNG and WebP.' },
-  { label: 'Merge PDFs', href: '/merge-pdf', blurb: 'Combine several PDFs into one.' },
-  { label: 'Split PDF', href: '/split-pdf', blurb: 'Pull out the pages you need.' },
-  { label: 'JPG → PDF', href: '/jpg-to-pdf', blurb: 'Turn photos into one document.' },
-  { label: 'PDF → JPG', href: '/pdf-to-jpg', blurb: 'Save every page as an image.' },
-  { label: 'Rotate PDF', href: '/rotate-pdf', blurb: 'Fix sideways scans.' },
-];
+// Every tool except Compress PDF (which is the featured hero card).
+const gridTools = TOOLS.filter((t) => t.href !== '/compress-pdf').map((t) => ({
+  label: t.label,
+  href: t.href,
+  blurb: t.pitch,
+}));
+
+// Structured data for the site as a whole.
+const siteData = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: 'a → b',
+  alternateName: 'fromatob',
+  url: 'https://fromatob.app/',
+  description: 'Free, private PDF and image tools that run entirely in your browser.',
+};
 
 const faqItems = [
   {
@@ -27,15 +35,16 @@ const faqItems = [
   },
   {
     q: 'What does it cost?',
-    a: 'It’s free — no premium tier, no file-size limits, no ads. That’s the whole model.',
+    a: 'It’s free. If it saved you time, you can leave a small tip on <a href="https://ko-fi.com/rosscyking" rel="noopener">Ko-fi</a> — entirely optional.',
   },
 ];
 ---
 
 <BaseLayout
-  title="Compress PDF free in your browser · a → b"
-  description="Make a PDF smaller to fit upload limits — free, in your browser, no uploads, no tracking, no ads. Plus merge, split, rotate PDFs and convert PNG, JPEG, and WebP."
+  title="a → b — free PDF & image tools that never upload your files"
+  description="Compress PDFs and photos to fit upload limits, turn iPhone HEIC into JPG, and merge, split or reorder PDFs — free, in your browser. No uploads, no tracking, no ads."
 >
+  <script is:inline type="application/ld+json" set:html={JSON.stringify(siteData).replace(/</g, '\\u003c')} />
   <section class="hero">
     <div class="eyebrow">
       <span class="dot"></span>In-browser &middot; Private

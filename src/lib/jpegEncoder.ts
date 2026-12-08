@@ -35,12 +35,16 @@ function toImageData(
  * @param width    pixel width
  * @param height   pixel height
  * @param quality  0..100 — internally normalised; defaults to 75
+ * @param options.grey  write a single-channel greyscale JPEG (for pages with
+ *                      no colour: same look, fewer bytes). The canvas
+ *                      fallback can't do this and writes colour instead.
  */
 export async function encodeJpeg(
   pixels: Uint8ClampedArray,
   width: number,
   height: number,
   quality: number,
+  options: { grey?: boolean } = {},
 ): Promise<Uint8Array> {
   try {
     const mod = await import('@jsquash/jpeg');
@@ -51,11 +55,16 @@ export async function encodeJpeg(
       progressive: true,
       optimize_coding: true,
       trellis_multipass: true,
-      // 'auto_subsample' is on by default and is what we want
+      // 'auto_subsample' is on by default and is what we want.
+      // MozJpegColorSpace is a const enum (1 = GRAYSCALE, 3 = YCbCr); it can't
+      // be imported under isolatedModules, so the values are written out.
+      ...(options.grey ? { color_space: 1 as never } : {}),
     });
     return new Uint8Array(result);
   } catch (err) {
-    // Fall back to canvas encoder if @jsquash isn't available or chokes
+    // Fall back to the canvas encoder if @jsquash isn't available or chokes.
+    // The canvas encoder is colour-only, so a grey request is not honoured here.
+    console.warn('[a-to-b] mozjpeg failed; using the browser JPEG encoder', err);
     return encodeJpegCanvas(pixels, width, height, quality / 100);
   }
 }

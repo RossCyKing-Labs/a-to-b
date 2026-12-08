@@ -16,34 +16,35 @@
  * It never sends user files anywhere — file conversion still happens in
  * the page, in memory, with no upload endpoint.
  *
- * Note on redirects: routes like /image are served from /image/index.html
- * via a 30x redirect. The SW never follows redirects itself (SW-internal
- * redirect-following is unreliable — it hangs under wrangler dev): redirect
- * responses are returned untouched for the browser to follow, and all
- * caching happens at the final trailing-slash URLs. sanitize() remains as a
- * belt-and-braces guard for any response that still arrives redirected.
+ * Note on redirects: pages are built as flat files (/image → image.html,
+ * astro build.format 'file'), so the bare route — the canonical URL — is
+ * served directly with a 200. Only the slashed form (/image/) still
+ * redirects, to the bare one. The SW never follows redirects itself
+ * (SW-internal redirect-following is unreliable — it hangs under wrangler
+ * dev): redirect responses are returned untouched for the browser to
+ * follow. sanitize() remains as a belt-and-braces guard for any response
+ * that still arrives redirected.
  *
  * Bump CACHE_VERSION when shipping changes that require old caches gone.
  */
 
-const CACHE_VERSION = 'a-to-b-v18';
+// v19: routes moved from /x/ to /x (canonical, no redirect); new tools added.
+const CACHE_VERSION = 'a-to-b-v19';
 
-// Routes are precached at their FINAL trailing-slash URLs: '/about' 30x-redirects
-// to '/about/', and fetches that follow redirects inside a service worker are
-// unreliable (they hang under wrangler dev's 307s). Navigations to the bare
-// route hit the redirect, which we hand back to the browser; it re-enters the
-// SW at the slashed URL, which is what we cache and serve.
+// Routes are precached at their canonical bare URLs, which answer 200 directly.
 const PRECACHE = [
   '/',
-  '/about/',
-  '/privacy/',
-  '/image/',
-  '/merge-pdf/',
-  '/split-pdf/',
-  '/jpg-to-pdf/',
-  '/pdf-to-jpg/',
-  '/rotate-pdf/',
-  '/compress-pdf/',
+  '/about',
+  '/privacy',
+  '/image',
+  '/compress-image',
+  '/merge-pdf',
+  '/split-pdf',
+  '/reorder-pdf',
+  '/jpg-to-pdf',
+  '/pdf-to-jpg',
+  '/rotate-pdf',
+  '/compress-pdf',
   '/favicon.svg',
   '/icon-192.png',
   '/icon-512.png',
@@ -161,9 +162,9 @@ async function networkFirst(event) {
 
   const network = (async () => {
     // redirect:'manual' — we never follow redirects inside the SW (following
-    // is unreliable here; see PRECACHE note). A redirect is handed straight
+    // is unreliable here; see header note). A redirect is handed straight
     // back to the browser, which follows it and re-enters this SW at the
-    // final trailing-slash URL.
+    // final URL.
     const response = await fetch(
       new Request(request.url, {
         redirect: 'manual',
@@ -208,15 +209,15 @@ async function networkFirst(event) {
 
 /**
  * Cache lookup for a navigation, tolerant of the bare-vs-trailing-slash URL
- * split: offline, a navigation to '/about' can't reach the network for its
- * redirect, but the shell is cached at '/about/'.
+ * split: offline, an old bookmark to '/about/' can't reach the network for
+ * its redirect, but the shell is cached at '/about'.
  */
 async function matchShell(cache, request) {
   const direct = await cache.match(request);
   if (direct) return direct;
   const url = new URL(request.url);
-  if (!url.pathname.endsWith('/')) {
-    return cache.match(url.pathname + '/');
+  if (url.pathname.length > 1 && url.pathname.endsWith('/')) {
+    return cache.match(url.pathname.slice(0, -1));
   }
   return undefined;
 }

@@ -92,7 +92,7 @@ export default function ImageConverter() {
         if (!SUPPORTED_INPUT.includes(detected)) {
           throw new Error(
             detected === 'unknown'
-              ? 'Not a recognized image (need PNG, JPEG, or WebP).'
+              ? 'Not a recognised image (need PNG, JPEG, WebP or HEIC).'
               : `${detected.toUpperCase()} input is not supported yet.`,
           );
         }
@@ -137,10 +137,10 @@ export default function ImageConverter() {
       />
 
       {pendingFiles.length === 0 ? (
-        <FileDrop accept="image/png,image/jpeg,image/webp" multiple onFiles={handleSelect}>
+        <FileDrop accept="image/png,image/jpeg,image/webp,image/heic,image/heif,.heic,.heif" multiple onFiles={handleSelect}>
           <p className="mb-2 text-lg font-medium">Drop images here</p>
           <p className="text-sm" style={{ color: 'var(--color-muted)' }}>
-            or click to select · PNG · JPEG · WebP · multiple files OK
+            or click to select · PNG · JPEG · WebP · HEIC · multiple files OK
           </p>
         </FileDrop>
       ) : (

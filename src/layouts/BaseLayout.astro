@@ -1,4 +1,6 @@
 ---
+import { TOOLS } from '~/data/tools';
+import { pagePath } from '~/lib/pagePath';
 import '~/styles/global.css';
 
 interface Props {
@@ -11,21 +13,13 @@ const {
   description = 'A free, privacy-first file converter that runs entirely in your browser. Files never leave your device.',
 } = Astro.props;
 
-const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const path = pagePath(Astro.url.pathname);
+const canonical = new URL(path, Astro.site).href;
 const ogImage = new URL('/og-image.png', Astro.site).href;
 
 // The tool set — used by the header dropdown and the footer.
-const tools = [
-  { label: 'Compress PDF', href: '/compress-pdf', blurb: 'Shrink a PDF to fit a limit' },
-  { label: 'Convert image', href: '/image', blurb: 'JPG · PNG · WebP' },
-  { label: 'Merge PDFs', href: '/merge-pdf', blurb: 'Several files → one' },
-  { label: 'Split PDF', href: '/split-pdf', blurb: 'Pull out the pages you need' },
-  { label: 'JPG → PDF', href: '/jpg-to-pdf', blurb: 'Photos into one document' },
-  { label: 'PDF → JPG', href: '/pdf-to-jpg', blurb: 'Every page as an image' },
-  { label: 'Rotate PDF', href: '/rotate-pdf', blurb: 'Fix sideways scans' },
-];
+const tools = TOOLS;
 
-const path = Astro.url.pathname.replace(/\/+$/, '') || '/';
 const isTool = tools.some((t) => t.href === path);
 const cls = {
   compress: path === '/compress-pdf' ? 'navlink-active' : '',
@@ -194,6 +188,7 @@ const cls = {
           <div>
             <div class="foot-h">Support</div>
             <div class="foot-list">
+              <a href="https://ko-fi.com/rosscyking" target="_blank" rel="noopener">Ko-fi</a>
               <a href="https://github.com/rosscyking1115/a-to-b" rel="noopener">Source code</a>
             </div>
           </div>

@@ -23,17 +23,26 @@
  * JPEGs at different qualities without paying pdf.js's (expensive)
  * render cost again:
  *
- *   renderPdfToPages   — pdf.js render + text extraction → raw pixels
+ *   openRenderSession  — parse once; render one page at a time → raw pixels
  *   assembleRasterizedPdf — encoded JPEGs + text → a new PDF
  *   rasterizePdf       — convenience wrapper (render → encode → assemble),
  *                        kept streaming (one page's pixels at a time) so
  *                        the Strong preset's memory profile is unchanged.
  */
-import { PDFDocument, StandardFonts, rgb } from 'pdf-lib';
+import {
+  PDFDocument,
+  PDFRawStream,
+  StandardFonts,
+  concatTransformationMatrix,
+  drawObject,
+  popGraphicsState,
+  pushGraphicsState,
+  rgb,
+} from 'pdf-lib';
 import * as pdfjsLib from 'pdfjs-dist';
 import workerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
 import { encodeJpeg } from './jpegEncoder';
-import type { OnCompressProgress } from './compressProgress';
+import { capRenderScale } from './rasterPlan';
 
 // One-time pdf.js worker setup. Unconditional (not window-guarded): this
 // module also runs INSIDE the compress Web Worker, where `window` is
@@ -81,9 +90,17 @@ export interface RenderedPage {
   textRuns: TextRun[];
 }
 
+/**
+ * How one output page is drawn: a JPEG (colour or greyscale), or sharp 1-bit
+ * black/white rows already deflated (see rasterPlan.packBilevel).
+ */
+export type PageImage =
+  | { kind: 'jpeg'; bytes: Uint8Array }
+  | { kind: 'bilevel'; deflated: Uint8Array; pxWidth: number; pxHeight: number };
+
 /** An encoded page ready to place into the output PDF. */
 export interface EncodedPage {
-  jpegBytes: Uint8Array;
+  image: PageImage;
   pointWidth: number;
   pointHeight: number;
   textRuns: TextRun[];
@@ -178,7 +195,10 @@ function renderPageToPixels(
 ): Promise<{ pixels: Uint8ClampedArray; pxWidth: number; pxHeight: number; pointWidth: number; pointHeight: number }> {
   // Always render unrotated — keeps the text-layer coordinate system simple.
   const baseViewport = srcPage.getViewport({ scale: 1, rotation: 0 });
-  const renderViewport = srcPage.getViewport({ scale: renderScale, rotation: 0 });
+  // Poster-sized pages would blow past the iOS canvas limit; render them a
+  // little softer instead of failing.
+  const scale = capRenderScale(baseViewport.width, baseViewport.height, renderScale);
+  const renderViewport = srcPage.getViewport({ scale, rotation: 0 });
 
   const canvas = ctx.canvas;
   canvas.width = Math.ceil(renderViewport.width);
@@ -199,44 +219,61 @@ function renderPageToPixels(
     }));
 }
 
-/**
- * Render every page of a PDF to raw pixels + its text layer, ONCE.
- *
- * Returns all pages' pixel buffers in memory so a caller (the target-size
- * search) can re-encode them at different JPEG qualities without re-running
- * pdf.js. Memory ≈ Σ(pxWidth·pxHeight·4); for the typical 1–5 page documents
- * this tool targets that's tens of MB. Callers handling arbitrary input
- * should pick `dpi` with page count in mind.
- */
-export async function renderPdfToPages(
-  file: File,
-  dpi: number,
-  onProgress?: OnCompressProgress,
-): Promise<RenderedPage[]> {
-  const buf = await file.arrayBuffer();
-  const srcPdf = await pdfjsLib.getDocument({ data: buf, isEvalSupported: false }).promise;
-  const renderScale = dpi / 72;
-  const total = srcPdf.numPages;
-
-  const ctx = create2DContext();
-
-  const pages: RenderedPage[] = [];
-  for (let i = 1; i <= total; i++) {
-    onProgress?.({
-      message: total > 1 ? `Rendering page ${i} of ${total}…` : 'Rendering page…',
-      fraction: (i - 1) / total,
-      stage: 'render',
-    });
-    const srcPage = await srcPdf.getPage(i);
-    const rendered = await renderPageToPixels(srcPage, ctx, renderScale);
-    const textRuns = await extractTextRuns(srcPage);
-    pages.push({ ...rendered, textRuns });
-    srcPage.cleanup();
-  }
-  return pages;
+/** A parsed PDF that can render any page at any DPI, one page at a time. */
+export interface RenderSession {
+  numPages: number;
+  /** Render page `index` (1-based) at `dpi`. Text runs are extracted once and cached. */
+  renderPage(index: number, dpi: number): Promise<RenderedPage>;
+  destroy(): Promise<void>;
 }
 
-/** Assemble encoded page JPEGs + their text layers into a new PDF. */
+/**
+ * Parse a PDF once for repeated rendering. The target-size search renders a
+ * page, encodes it, and lets the pixels go before rendering the next, so peak
+ * memory is one page regardless of page count (the old approach held every
+ * page of a DPI pass at once, which could kill an iPhone tab).
+ * Throws if pdf.js can't decode the input (encrypted, corrupt).
+ */
+export async function openRenderSession(file: File): Promise<RenderSession> {
+  // Context first: if it can't be created, no pdf.js document is left open.
+  const ctx = create2DContext();
+  const buf = await file.arrayBuffer();
+  const srcPdf = await pdfjsLib.getDocument({ data: buf, isEvalSupported: false }).promise;
+  const textCache = new Map<number, TextRun[]>();
+
+  return {
+    numPages: srcPdf.numPages,
+    async renderPage(index: number, dpi: number): Promise<RenderedPage> {
+      const srcPage = await srcPdf.getPage(index);
+      try {
+        const rendered = await renderPageToPixels(srcPage, ctx, dpi / 72);
+        let textRuns = textCache.get(index);
+        if (!textRuns) {
+          textRuns = await extractTextRuns(srcPage);
+          textCache.set(index, textRuns);
+        }
+        return { ...rendered, textRuns };
+      } finally {
+        srcPage.cleanup();
+      }
+    },
+    async destroy() {
+      await srcPdf.destroy();
+    },
+  };
+}
+
+// A throwaway document whose context does the deflating; pdf-lib ships pako
+// internally, so this avoids a second compression dependency.
+let deflateDoc: PDFDocument | null = null;
+
+/** zlib-deflate bytes (PDF /FlateDecode) using pdf-lib's bundled pako. */
+export async function deflateBytes(bytes: Uint8Array): Promise<Uint8Array> {
+  if (!deflateDoc) deflateDoc = await PDFDocument.create();
+  return deflateDoc.context.flateStream(bytes).getContents();
+}
+
+/** Assemble encoded page images + their text layers into a new PDF. */
 export async function assembleRasterizedPdf(pages: EncodedPage[]): Promise<Uint8Array> {
   const outPdf = await PDFDocument.create();
   // One Helvetica embed for the whole document — invisible text doesn't
@@ -245,13 +282,34 @@ export async function assembleRasterizedPdf(pages: EncodedPage[]): Promise<Uint8
 
   for (const page of pages) {
     const outPage = outPdf.addPage([page.pointWidth, page.pointHeight]);
-    const img = await outPdf.embedJpg(page.jpegBytes);
-    outPage.drawImage(img, {
-      x: 0,
-      y: 0,
-      width: page.pointWidth,
-      height: page.pointHeight,
-    });
+    if (page.image.kind === 'jpeg') {
+      const img = await outPdf.embedJpg(page.image.bytes);
+      outPage.drawImage(img, {
+        x: 0,
+        y: 0,
+        width: page.pointWidth,
+        height: page.pointHeight,
+      });
+    } else {
+      // 1-bit DeviceGray image: 0 = black, 1 = white.
+      const dict = outPdf.context.obj({
+        Type: 'XObject',
+        Subtype: 'Image',
+        Width: page.image.pxWidth,
+        Height: page.image.pxHeight,
+        ColorSpace: 'DeviceGray',
+        BitsPerComponent: 1,
+        Filter: 'FlateDecode',
+      });
+      const ref = outPdf.context.register(PDFRawStream.of(dict, page.image.deflated));
+      const name = outPage.node.newXObject('Im', ref);
+      outPage.pushOperators(
+        pushGraphicsState(),
+        concatTransformationMatrix(page.pointWidth, 0, 0, page.pointHeight, 0, 0),
+        drawObject(name),
+        popGraphicsState(),
+      );
+    }
     drawInvisibleText(outPage, font, page.textRuns);
   }
 
@@ -287,7 +345,7 @@ export async function rasterizePdf(
       options.jpegQuality,
     );
     encoded.push({
-      jpegBytes,
+      image: { kind: 'jpeg', bytes: jpegBytes },
       pointWidth: rendered.pointWidth,
       pointHeight: rendered.pointHeight,
       textRuns,
